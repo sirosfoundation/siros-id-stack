@@ -81,6 +81,7 @@ apigw:
     chain_path: {{ .Values.issuer.signCertPath }}
   trust:
     pdp_url: {{ .Values.pdp.externalUrl | quote }}
+    {{- include "siros-id.vc.config.walletAttestation" .Values.issuer.walletAttestation | nindent 4 }}
   registry_public_url: https://{{ include "siros-id.hostname.issuerRegistry" . }}
   issuer_client: {{- include "siros-id.vc.config.grpcClient" "issuer-core" | nindent 4 }}
   registry_client: {{- include "siros-id.vc.config.grpcClient" "issuer-registry" | nindent 4 }}
@@ -92,7 +93,6 @@ apigw:
         logo:
           uri: {{ include "siros-id.branding.logoDataUrl" . | quote }}
           alt_text: Logotype for issuer
-  {{- include "siros-id.vc.config.walletAttestation" .Values.issuer.walletAttestation | nindent 2 }}
   {{- if (or .Values.issuer.identitymappingImport.identities .Values.issuer.identitymappingImport.users) }}
   identity_mapping_import:
     file_paths:
