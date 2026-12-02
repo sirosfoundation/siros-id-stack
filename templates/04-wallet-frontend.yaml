@@ -61,6 +61,20 @@ data:
     }
 
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wallet-frontend-extra-files
+  namespace: {{ $ns }}
+  {{- include "siros-id.labels" (list . (dict)) | nindent 2 }}
+  {{- include "siros-id.annotations" (list . (dict)) | nindent 2 }}
+data:
+  .empty: "I am here so that the configmap won't ever be empty"
+  {{- range $key, $value := $.Values.walletFrontend.extraFiles }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -89,6 +103,9 @@ spec:
             name: wallet-frontend-nginx
         - name: web-config-headers
           emptyDir: {}
+        - name: extra-files
+          configMap:
+            name: wallet-frontend-extra-files
       initContainers:
         - name: config-gen
           image: {{ include "siros-id.images.walletFrontend" . | quote }}
@@ -101,6 +118,9 @@ spec:
               mountPath: /web-root
             - name: web-config-headers
               mountPath: /web-config-headers
+            - name: extra-files
+              mountPath: /extra-files
+              readOnly: true
           env:
             - name: BASE_PATH
               valueFrom:
@@ -269,6 +289,9 @@ spec:
               readOnly: true
             - name: web-config-headers
               mountPath: /web-config-headers
+              readOnly: true
+            - name: extra-files
+              mountPath: /extra-files
               readOnly: true
 
 ---
