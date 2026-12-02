@@ -29,7 +29,7 @@ data:
   {{- else }}
   oidcGateOpUrl: ""
   {{- end }}
-  scanPhysicalIdEnabled: "{{ .Values.walletFrontend.scanPhysicalId.enabled }}"
+  scanPhysicalIdEnabled: {{ .Values.walletFrontend.scanPhysicalId.enabled | quote }}
   facetecApiUrl: {{ .Values.walletFrontend.scanPhysicalId.facetecApiUrl | quote }}
 
 ---
