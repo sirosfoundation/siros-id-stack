@@ -43,6 +43,20 @@ data:
   {{- end }}
 
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: r2ps-extra-files
+  namespace: {{ $ns }}
+  {{- include "siros-id.labels" (list . (dict)) | nindent 2 }}
+  {{- include "siros-id.annotations" (list . (dict)) | nindent 2 }}
+data:
+  .empty: "I am here so that the configmap won't ever be empty"
+  {{- range $key, $value := $.Values.r2ps.extraFiles }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -75,6 +89,9 @@ spec:
         - name: client-cert
           secret:
             secretName: r2ps-client-cert
+        - name: extra-files
+          configMap:
+            name: r2ps-extra-files
         {{- if .Values.r2ps.pkcs11.hostPath }}
         - name: pkcs11-module
           hostPath:
@@ -126,6 +143,9 @@ spec:
               readOnly: true
             - name: client-cert
               mountPath: /client-cert
+              readOnly: true
+            - name: extra-files
+              mountPath: /extra-files
               readOnly: true
             {{- if .Values.r2ps.pkcs11.hostPath }}
             - name: pkcs11-module
