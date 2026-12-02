@@ -182,7 +182,7 @@ issuer:
   # Enable attestation as client authentication (wallet to issuer)
   walletAttestation:
     enabled: false
-    mode: "esti"
+    mode: "etsi"
     # Optional SPOCP rules to restrict issuance based on scope/attestation source (non-standard)
     policyRules: []
   attachPseudonymSeed: false
@@ -230,7 +230,7 @@ verifier:
   # Enable attestation as client authentication (wallet to verifier)
   walletAttestation:
     enabled: false
-    mode: "esti"
+    mode: "etsi"
     # Optional SPOCP rules to restrict verification based on scope/attestation source (non-standard)
     policyRules: []
   dcapi:
