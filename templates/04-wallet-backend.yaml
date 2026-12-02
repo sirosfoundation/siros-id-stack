@@ -214,7 +214,7 @@ metadata:
 data:
   .empty: "I am here so that the configmap won't ever be empty"
   {{- range $key, $value := $.Values.walletBackend.extraFiles }}
-  {{ $key }}: | {{- $value | nindent 4 }}
+  {{ $key }}: {{ $value | quote }}
   {{- end }}
 
 ---
