@@ -204,6 +204,20 @@ data:
   }}
 
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wallet-backend-extra-files
+  namespace: {{ $ns }}
+  {{- include "siros-id.labels" (list . (dict)) | nindent 2 }}
+  {{- include "siros-id.annotations" (list . (dict)) | nindent 2 }}
+data:
+  .empty: "I am here so that the configmap won't ever be empty"
+  {{- range $key, $value := $.Values.walletBackend.extraFiles }}
+  {{ $key }}: | {{- $value | nindent 4 }}
+  {{- end }}
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -252,6 +266,9 @@ spec:
         - name: vctms
           configMap:
             name: vctms
+        - name: extra-files
+          configMap:
+            name: wallet-backend-extra-files
       containers:
         - name: main
           image: {{ .Values.images.walletBackend | quote }}
@@ -288,6 +305,9 @@ spec:
               mountPath: /cache
             - name: vctms
               mountPath: /vctms
+            - name: extra-files
+              mountPath: /extra-files
+              readOnly: true
           args:
             - -mode
             - backend,registry,engine,auth

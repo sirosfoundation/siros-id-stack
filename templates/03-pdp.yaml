@@ -79,6 +79,20 @@ data:
   }}
 
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pdp-extra-files
+  namespace: {{ $ns }}
+  {{- include "siros-id.labels" (list . (dict)) | nindent 2 }}
+  {{- include "siros-id.annotations" (list . (dict)) | nindent 2 }}
+data:
+  .empty: "I am here so that the configmap won't ever be empty"
+  {{- range $key, $value := $.Values.pdp.extraFiles }}
+  {{ $key }}: | {{- $value | nindent 4 }}
+  {{- end }}
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -105,6 +119,9 @@ spec:
         - name: main-config
           configMap:
             name: pdp-main
+        - name: extra-files
+          configMap:
+            name: pdp-extra-files
       containers:
         - name: main
           image: {{ .Values.images.pdp | quote }}
@@ -122,6 +139,9 @@ spec:
           volumeMounts:
             - name: main-config
               mountPath: /main-config
+              readOnly: true
+            - name: extra-files
+              mountPath: /extra-files
               readOnly: true
           args:
             - --config
