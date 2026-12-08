@@ -56,7 +56,7 @@ pdp:
         policies:
           default_policy: default
           policies:
-            default: &p
+            default:
               registries: [Static-Allowlist, mDOC-IACA]
               constraints: {require_key_binding: false}
             pid-provider: {registries: [Static-Allowlist], constraints: {require_key_binding: false}}
