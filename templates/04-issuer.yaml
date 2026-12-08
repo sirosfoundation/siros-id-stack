@@ -130,7 +130,32 @@ apigw:
         {{- range $id, $data := . }}
         {{ $id | quote }}:
           auth_provider: {{ $data.issuance.authProvider | quote }}
-          authentic_source: {{ $data.issuance.authOptions.identityMappingAuthenticSource | quote }}
+          {{- /*
+            authentic_source is what the identity lookup matches a presented
+            PID (or an OIDC/SAML subject) against. vc requires it on a
+            datastore scope whose auth_provider is oidc, saml or openid4vp -
+            those three and no others (pkg/helpers/validate.go) - and apigw
+            panics at startup without it, reporting
+            authentic_source_required_for_identity_mapping and naming the
+            scope. A provider that performs no identity lookup, preauth among
+            them, needs none.
+
+            So fail here rather than render a chart that installs and then
+            crashes on startup: the operator learns which credential type is
+            short and what to set, before anything is applied. Scopes that do
+            not need one simply omit the key.
+
+            A tenant whose documents all come from one source names it once in
+            issuer.datastoreImport.authenticSource rather than on each of its
+            credential types; a type that names its own still wins.
+          */}}
+          {{- $authenticSource := default $.Values.issuer.datastoreImport.authenticSource $data.issuance.authOptions.identityMappingAuthenticSource }}
+          {{- if and (not $authenticSource) (has $data.issuance.authProvider (list "oidc" "saml" "openid4vp")) }}
+            {{- fail (printf "credential type %q is sourced from the datastore with auth_provider %q, which vc requires an authentic_source for. Set features.credentialTypes.%s.issuance.authOptions.identityMappingAuthenticSource, or issuer.datastoreImport.authenticSource to cover every datastore-sourced type in this deployment." $id $data.issuance.authProvider $id) }}
+          {{- end }}
+          {{- if $authenticSource }}
+          authentic_source: {{ $authenticSource | quote }}
+          {{- end }}
           {{- if eq $data.issuance.authProvider "oidc" }}
           auth_claims: {{- $data.issuance.authOptions.claims | toYamlPretty | nindent 12 }}
           {{- else if eq $data.issuance.authProvider "openid4vp" }}
