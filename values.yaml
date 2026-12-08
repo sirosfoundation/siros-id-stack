@@ -292,6 +292,7 @@ walletBackend:
     # Include CA certificate in certificate chain for attestation JWTs
     # (not permitted by some conformance tests).
     includeCaCertificate: false
+    fido2Enabled: false
   # oidcGate uses the following redirectURI: https://<frontend-url>/id/<tenant-id>/oidc/cb
   # oidcGate:
   #   mode: "both"

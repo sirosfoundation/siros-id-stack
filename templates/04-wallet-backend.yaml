@@ -2,6 +2,7 @@
 {{- /* ------------------------------------------------------------------------------------- */ -}}
 {{- define "siros-id.walletBackend.config.server.main.\"backend.yaml\"" -}}
 {{- $hostnameWalletFrontend := include "siros-id.hostname.walletFrontend" . -}}
+{{- $basePathWalletFrontend := include "siros-id.hostname.walletFrontendBasePath" . -}}
 logging:
   level: debug
   format: json
@@ -59,9 +60,14 @@ wallet_provider:
     issuer: https://{{ include "siros-id.hostname.walletBackend" . }}
     wallet_provider_uri: https://{{ include "siros-id.hostname.walletBackend" . }}
     wallet_version: 1.0.0
-    attestation:
-      fido2_attestation:
-        enabled: true
+    wallet_name: "SIROS ID"
+    wallet_link: "https://{{ $hostnameWalletFrontend }}{{ $basePathWalletFrontend }}/"
+    certification_info:
+      status: "scheme_is_pending"
+      uri: "https://{{ $hostnameWalletFrontend }}{{ $basePathWalletFrontend }}/"
+  attestation:
+    fido2_attestation:
+      enabled: {{ .Values.walletBackend.attestation.fido2Enabled }}
 {{- if .Values.features.disableCaching }}
 http_client:
   metadata_cache_disabled: true
