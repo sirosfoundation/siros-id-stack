@@ -1,71 +1,234 @@
+# vim: set ft=yaml:
+# yaml-language-server: $schema=values.schema.json
+
+# @schema
+# type: object
+# @schema
 global:
-  # PullPolicy and PullSecrets overrides for all images
+  # @schema
+  # type: array
+  # @schema
+  # -- PullPolicy and PullSecrets overrides for all images
   imagePullSecrets: []
+  # @schema
+  # type: string
+  # @schema
   imagePullPolicy: ""
-  # Labels and annotations applied to all resources
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
+  # -- Labels and annotations applied to all resources
   commonLabels: {}
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
   commonAnnotations: {}
-  # do not specify labelSelector or matchLabelKeys here, they are set in the templates
+  # @schema
+  # type: array
+  # @schema
+  # -- do not specify labelSelector or matchLabelKeys here, they are set in the templates
   topologySpreadConstraints: []
+  # @schema
+  # type: string
+  # @schema
   clusterDomain: "cluster.local"
+  # @schema
+  # type: object
+  # @schema
   service:
+    # @schema
+    # type: string
+    # @schema
     trafficDistribution: ""
+  # @schema
+  # type: object
+  # @schema
   certManager:
-    # Use certManager to create issuers used for client certificates and credential signing
+    # @schema
+    # type: boolean
+    # @schema
+    # -- Use certManager to create issuers used for client certificates and credential signing
     createIssuers: true
+    # @schema
+    # type: object
+    # @schema
     common:
+      # @schema
+      # type: boolean
+      # @schema
       enabled: true
+      # @schema
+      # type: string
+      # @schema
       issuerRef: common
+    # @schema
+    # type: object
+    # @schema
     credentialSigning:
+      # @schema
+      # type: boolean
+      # @schema
       enabled: true
+      # @schema
+      # type: string
+      # @schema
       issuerRef: creds
+      # @schema
+      # type: string
+      # @schema
       privateKeyAlgorithm: ECDSA
+      # @schema
+      # type: integer
+      # @schema
       privateKeySize: 256
+    # @schema
+    # type: object
+    # @schema
     walletProvider:
+      # @schema
+      # type: boolean
+      # @schema
       enabled: true
+      # @schema
+      # type: string
+      # @schema
       issuerRef: wallet-provider
+      # @schema
+      # type: string
+      # @schema
       privateKeyAlgorithm: ECDSA
+      # @schema
+      # type: integer
+      # @schema
       privateKeySize: 256
 
+# @schema
+# type: object
+# @schema
 tenant:
-  # Logical tenant identifier, used in configs and hostnames
+  # @schema
+  # type: string
+  # required: true
+  # @schema
+  # -- Logical tenant identifier, used in configs and hostnames
   id: ""
-  # If empty, .Release.Namespace will be used. But should this even be a thing? Helm can manage the namespace right?
+  # @schema
+  # type: string
+  # @schema
+  # -- If empty, .Release.Namespace will be used. But should this even be a thing? Helm can manage the namespace right?
   namespace: ""
+  # @schema
+  # type: string
+  # @schema
   displayName: ""
 
+# @schema
+# type: object
+# @schema
 gateway:
-  # Shared Gateway to attach HTTPRoutes to
+  # @schema
+  # type: string
+  # required: true
+  # @schema
+  # -- Shared Gateway to attach HTTPRoutes to
   name: ""
+  # @schema
+  # type: string
+  # @schema
   namespace: ""
 
+# @schema
+# type: object
+# @schema
 domain:
-  # Base domain used for building hostnames; you can override each hostname explicitly if needed.
+  # @schema
+  # type: string
+  # required: true
+  # @schema
+  # -- Base domain used for building hostnames; you can override each hostname explicitly if needed.
   root: ""
 
-# Optional overrides; defaults are built from tenant.id and domain.root in templates
+# @schema
+# type: object
+# @schema
+# -- Optional overrides; defaults are built from tenant.id and domain.root in templates
 hostnames:
+  # @schema
+  # type: string
+  # @schema
   issuerRegistry: ""
+  # @schema
+  # type: string
+  # @schema
   issuer: ""
+  # @schema
+  # type: string
+  # @schema
   verifier: ""
+  # @schema
+  # type: string
+  # @schema
   walletBackend: ""
+  # @schema
+  # type: string
+  # @schema
   walletFrontend: ""
 
+# @schema
+# type: object
+# @schema
 features:
-  # Set production mode to false for development mode with debug logging
+  # @schema
+  # type: boolean
+  # @schema
+  # -- Set production mode to false for development mode with debug logging
   production: false
+  # @schema
+  # type: boolean
+  # @schema
   singleTenant: true
+  # @schema
+  # type: boolean
+  # @schema
   createNamespace: true
+  # @schema
+  # type: boolean
+  # @schema
   generateSecrets: true
+  # @schema
+  # type: boolean
+  # @schema
   requireInvite: true
+  # @schema
+  # type: boolean
+  # @schema
   otlpCollector: false
-  # Where possible, disable application-level caching. Useful for testing and debugging.
+  # @schema
+  # type: boolean
+  # @schema
+  # -- Where possible, disable application-level caching. Useful for testing and debugging.
   disableCaching: false
+  # @schema
+  # type: object
+  # @schema
   branding:
-    # Only PNG images are supported (used by verifier and issuer-apigw)
+    # @schema
+    # type: string
+    # @schema
+    # -- Only PNG images are supported (used by verifier and issuer-apigw)
     faviconDataUrl: ""
+    # @schema
+    # type: string
+    # @schema
     logoDataUrl: ""
-  # Example configuration for extra issuers and verifiers (used by PDP and wallet-backend)
+  # @schema
+  # type: array
+  # @schema
+  # -- Example configuration for extra issuers and verifiers (used by PDP and wallet-backend)
   # extraIssuers:
   #   - displayName: "Foobar Inc. - Primary"
   #     url: https://issuer-1.example.com
@@ -80,14 +243,26 @@ features:
   #     url: https://verifier.example.com
   #     visible: false
   extraIssuers: []
+  # @schema
+  # type: array
+  # @schema
   extraVerifiers: []
-  # Example configuration for extra wallets (used by verifier and issuer-apigw)
+  # @schema
+  # type: array
+  # @schema
+  # -- Example configuration for extra wallets (used by verifier and issuer-apigw)
   # extraWallets:
   #   - displayName: "Foobar Inc."
   #     url: https://wallet.example.com/id/foobar
   extraWallets: []
-  # Example configuration for extra credential types (used by issuer components, verifier and
-  # registry in wallet-backend)
+  # @schema
+  # type: object
+  # required: true
+  # minProperties: 1
+  # additionalProperties: true
+  # @schema
+  # -- Example configuration for extra credential types (used by issuer components, verifier and
+  # -- registry in wallet-backend)
   # credentialTypes:
   #   "demo_2":
   #     vct: urn:demo:2
@@ -129,132 +304,477 @@ features:
   #       file: config/demo/vctm_demo_4.json
   credentialTypes: {}
 
+# @schema
+# type: object
+# @schema
 pdp:
-  # WARNING: Only set disableTrustValidation to true for testing
+  # @schema
+  # type: boolean
+  # @schema
+  # -- WARNING: Only set disableTrustValidation to true for testing
   disableTrustValidation: false
-  # whitelist_template uses extraIssuers and extraVerifiers to build a URL whitelist
-  # and ignores any other configuration.
+  # @schema
+  # type: boolean
+  # @schema
+  # -- whitelist_template uses extraIssuers and extraVerifiers to build a URL whitelist
+  # -- and ignores any other configuration.
   default_whitelist: true
+  # @schema
+  # type: string
+  # @schema
   externalUrl: "http://pdp"
-  # See go-trust config for more details.
-  # https://github.com/sirosfoundation/go-trust/
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
+  # -- See go-trust config for more details.
+  # -- https://github.com/sirosfoundation/go-trust/
   extraRegistries: {}
-  # Add extra files to the pod that will be mounted to /extra-files
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
+  # -- Add extra files to the pod that will be mounted to /extra-files
   # extraFiles:
     # trust-anchor.pem: |
     #   -----BEGIN CERTIFICATE-----
     #   ...
     #   -----END CERTIFICATE-----
   extraFiles: {}
-  # Advanced usage - see docs/CONFIG_OVERRIDES.md
+  # @schema
+  # type: object
+  # @schema
+  # -- Advanced usage - see docs/CONFIG_OVERRIDES.md
   configOverrides:
+    # @schema
+    # type: object
+    # @schema
     main:
+      # @schema
+      # type: object
+      # @schema
       "config.yaml": {}
 
+# @schema
+# type: object
+# @schema
 issuer:
+  # @schema
+  # type: boolean
+  # @schema
   enabled: true
-  # max 1MB in total, use the API if you need more, since the feature is for quick testing.
+  # @schema
+  # type: object
+  # @schema
+  # -- max 1MB in total, use the API if you need more, since the feature is for quick testing.
   identitymappingImport:
+    # @schema
+    # type: object
+    # additionalProperties:
+    #   type: object
+    #   additionalProperties: false
+    #   anyOf:
+    #     - required: [file]
+    #     - required: [data]
+    #   properties:
+    #     file:
+    #       type: string
+    #       minLength: 1
+    #     data:
+    #       type: string
+    #       minLength: 1
+    # @schema
     identities: {}
+    # @schema
+    # type: array
+    # @schema
     users: []
+  # @schema
+  # type: object
+  # @schema
   datastoreImport:
-    # Default authentic source for datastore-sourced credential types, written
-    # to each scope's authentic_source where the type does not name its own in
-    # features.credentialTypes.<id>.issuance.authOptions.identityMappingAuthenticSource.
-    # vc requires one on a datastore scope whose auth_provider is oidc, saml or
-    # openid4vp, so a tenant whose documents all come from one source states it
-    # here once instead of per type. Rendering fails, naming the credential
-    # type, if such a scope has neither this nor its own.
+    # @schema
+    # type: string
+    # @schema
+    # -- Default authentic source for datastore-sourced credential types, written
+    # -- to each scope's authentic_source where the type does not name its own in
+    # -- features.credentialTypes.<id>.issuance.authOptions.identityMappingAuthenticSource.
+    # -- vc requires one on a datastore scope whose auth_provider is oidc, saml or
+    # -- openid4vp, so a tenant whose documents all come from one source states it
+    # -- here once instead of per type. Rendering fails, naming the credential
+    # -- type, if such a scope has neither this nor its own.
     authenticSource: ""
+    # @schema
+    # type: object
+    # additionalProperties:
+    #   type: object
+    #   additionalProperties: false
+    #   anyOf:
+    #     - required: [file]
+    #     - required: [data]
+    #   properties:
+    #     file:
+    #       type: string
+    #       minLength: 1
+    #     data:
+    #       type: string
+    #       minLength: 1
+    # @schema
     documents: {}
+    # @schema
+    # type: array
+    # @schema
     users: []
+  # @schema
+  # type: object
+  # @schema
   datasourceAssertion: {}
+  # @schema
+  # type: object
+  # @schema
   apiAuth:
+    # @schema
+    # type: object
+    # @schema
     jwks:
+      # @schema
+      # type: boolean
+      # @schema
       enabled: false
+      # @schema
+      # type: string
+      # @schema
       jwksData: ""
+      # @schema
+      # type: string
+      # @schema
       issuer: ""
+    # @schema
+    # type: object
+    # @schema
     oidc:
+      # @schema
+      # type: boolean
+      # @schema
       enabled: false
+      # @schema
+      # type: string
+      # @schema
       issuerUrl: ""
+      # @schema
+      # type: string
+      # @schema
       clientId: ""
+      # @schema
+      # type: string
+      # @schema
       redirectUri: ""
+      # @schema
+      # type: array
+      # @schema
       scopes: ["openid", "email"]
+  # @schema
+  # type: object
+  # @schema
   authProviders:
+    # @schema
+    # type: object
+    # @schema
     oidc:
+      # @schema
+      # type: boolean
+      # @schema
       enabled: false
-      #issuerUrl: "https://demo-sso.common.siros.org/realms/demo"
-      #clientId: "demo-issuer-shared"
+      # @schema
+      # type: string
+      # @schema
+      # issuerUrl: "https://demo-sso.common.siros.org/realms/demo"
       issuerUrl: ""
+      # @schema
+      # type: string
+      # @schema
+      # clientId: "demo-issuer-shared"
       clientId: ""
-  # Enable attestation as client authentication (wallet to issuer)
+      # @schema
+      # type: array
+      # @schema
+      scopes: []
+  # @schema
+  # type: object
+  # @schema
+  # -- Enable attestation as client authentication (wallet to issuer)
   walletAttestation:
+    # @schema
+    # type: boolean
+    # @schema
     enabled: false
+    # @schema
+    # enum: ["etsi", "ietf"]
+    # @schema
     mode: "etsi"
-    # Optional SPOCP rules to restrict issuance based on scope/attestation source (non-standard)
+    # @schema
+    # type: array
+    # @schema
+    # -- Optional SPOCP rules to restrict issuance based on scope/attestation source (non-standard)
     policyRules: []
+  # @schema
+  # type: boolean
+  # @schema
   attachPseudonymSeed: false
+  # @schema
+  # type: object
+  # @schema
   registry:
-    # From the registry documentation: "SectionSize is the number of entries (decoys) per section."
-    # Increasing/decreasing this value will affect required CPU/memory to generate decoy entries
-    # and affect risk of information leakage.
+    # @schema
+    # type: integer
+    # @schema
+    # -- From the registry documentation: "SectionSize is the number of entries (decoys) per section."
+    # -- Increasing/decreasing this value will affect required CPU/memory to generate decoy entries
+    # -- and affect risk of information leakage.
     sectionSize: 1000000
-    # Default: 12 hours
+    # @schema
+    # type: integer
+    # @schema
+    # -- Default: 12 hours
     tokenRefreshInterval: 43200
+    # @schema
+    # type: object
+    # @schema
     adminGui:
+      # @schema
+      # type: boolean
+      # @schema
       enabled: false
+      # @schema
+      # type: string
+      # @schema
       username: "admin"
-  # Override path for credential/issuer metadata signing key
+  # @schema
+  # type: string
+  # @schema
+  # -- Override path for credential/issuer metadata signing key
   signCertPath: "/sign-cert-chain/tls.crt"
-  # Add extra files to the pod that will be mounted to /extra-files
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
+  # -- Add extra files to the pod that will be mounted to /extra-files
   # extraFiles:
     # external-sign-cert: |
     #   -----BEGIN CERTIFICATE-----
     #   ...
     #   -----END CERTIFICATE-----
   extraFiles: {}
+  # @schema
+  # type: object
+  # @schema
   cors:
+    # @schema
+    # type: array
+    # @schema
     extraAllowedOrigins: []
-  # Advanced usage - see docs/CONFIG_OVERRIDES.md
+  # @schema
+  # type: object
+  # @schema
+  # -- Advanced usage - see docs/CONFIG_OVERRIDES.md
   configOverrides:
+    # @schema
+    # type: object
+    # @schema
     registry:
+      # @schema
+      # type: object
+      # @schema
       main:
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "config.yaml": {}
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "secrets.yaml.template": {}
+    # @schema
+    # type: object
+    # @schema
     apigw:
+      # @schema
+      # type: object
+      # @schema
       main:
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "config.yaml": {}
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "secrets.yaml.template": {}
+    # @schema
+    # type: object
+    # @schema
     core:
+      # @schema
+      # type: object
+      # @schema
       main:
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "config.yaml": {}
 
+# @schema
+# type: object
+# @schema
 verifier:
+  # @schema
+  # type: boolean
+  # @schema
   enabled: true
-  # Set to "x509_san_dns", "x509_hash" or "did" (used for verifier to wallet)
+  # @schema
+  # type: string
+  # enum: ["x509_san_dns", "x509_hash", "did"]
+  # @schema
+  # -- Set to "x509_san_dns", "x509_hash" or "did" (used for verifier to wallet)
   clientIdScheme: "x509_san_dns"
-  # If not set, defaults to "did:web:<verifier-hostname>" if clientIdScheme is "did"
+  # @schema
+  # type: string
+  # @schema
+  # -- If not set, defaults to "did:web:<verifier-hostname>" if clientIdScheme is "did"
   did: ""
-  # Enable attestation as client authentication (wallet to verifier)
+  # @schema
+  # type: object
+  # @schema
+  # -- Enable attestation as client authentication (wallet to verifier)
   walletAttestation:
+    # @schema
+    # type: boolean
+    # @schema
     enabled: false
+    # @schema
+    # type: string
+    # enum: ["etsi", "ietf"]
+    # @schema
     mode: "etsi"
-    # Optional SPOCP rules to restrict verification based on scope/attestation source (non-standard)
+    # @schema
+    # type: array
+    # @schema
+    # -- Optional SPOCP rules to restrict verification based on scope/attestation source (non-standard)
     policyRules: []
+  # @schema
+  # type: object
+  # @schema
   dcapi:
+    # @schema
+    # type: boolean
+    # @schema
     enabled: false
+    # @schema
+    # type: boolean
+    # @schema
     useJar: false
+    # @schema
+    # type: string
+    # @schema
     responseMode: "dc_api.jwt"
+    # @schema
+    # type: string
+    # @schema
     deepLinkScheme: ""
+  # @schema
+  # type: object
+  # @schema
   zkCircuits:
+    # @schema
+    # type: array
+    # @schema
     sources: []
+  # @schema
+  # type: object
+  # @schema
   oidcProvider:
+    # @schema
+    # type: boolean
+    # @schema
     enabled: true
-    # Set to "pairwise" or "public"
+    # @schema
+    # type: string
+    # enum: ["pairwise", "public"]
+    # @schema
+    # -- Set to "pairwise" or "public"
     subjectType: "pairwise"
-    # See: https://github.com/SUNET/vc/blob/main/docs/CONFIGURATION.md#static_clients-entry
+    # @schema
+    # type: array
+    # @schema
+    # -- See: https://github.com/SUNET/vc/blob/main/docs/CONFIGURATION.md#static_clients-entry
     staticClients: []
-  # Example configuration for extra presentation request templates
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: object
+  #   additionalProperties: false
+  #   required: [name, oidc_scopes, dcql, claim_mappings]
+  #   properties:
+  #     name:
+  #       type: string
+  #       minLength: 1
+  #     description:
+  #       type: string
+  #     version:
+  #       type: string
+  #     enabled:
+  #       type: boolean
+  #     oidc_scopes:
+  #       type: array
+  #       minItems: 1
+  #       items:
+  #         type: string
+  #         minLength: 1
+  #     claim_mappings:
+  #       type: object
+  #       additionalProperties:
+  #         type: string
+  #     dcql:
+  #       type: object
+  #       additionalProperties: true
+  #       required: [credentials]
+  #       properties:
+  #         credentials:
+  #           type: array
+  #           minItems: 1
+  #           items:
+  #             type: object
+  #             additionalProperties: true
+  #             required: [id, format, meta, claims]
+  #             properties:
+  #               id:
+  #                 type: string
+  #                 minLength: 1
+  #               format:
+  #                 type: string
+  #                 minLength: 1
+  #               meta:
+  #                 type: object
+  #                 additionalProperties: true
+  #               claims:
+  #                 type: array
+  #                 items:
+  #                   type: object
+  #                   additionalProperties: true
+  #                   required: [path]
+  #                   properties:
+  #                     path:
+  #                       type: array
+  #                       minItems: 1
+  # @schema
+  # -- Example configuration for extra presentation request templates
   # presentationRequestTemplates:
   #   "demo_3-all":
   #     enabled: true
@@ -277,31 +797,121 @@ verifier:
   #     claim_mappings:
   #       "*": "*"
   presentationRequestTemplates: {}
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: object
+  #   additionalProperties: false
+  #   required: [credentials]
+  #   properties:
+  #     credentials:
+  #       type: object
+  #       minProperties: 1
+  #       additionalProperties:
+  #         anyOf:
+  #           - type: "null"
+  #           - type: object
+  #             additionalProperties: false
+  #             properties:
+  #               claims:
+  #                 type: array
+  #                 items:
+  #                   type: object
+  #                   additionalProperties: false
+  #                   required: [path]
+  #                   properties:
+  #                     path:
+  #                       type: array
+  #                       minItems: 1
+  #                       items:
+  #                         type: string
+  #                         minLength: 1
+  #               exclude_claims:
+  #                 type: array
+  #                 items:
+  #                   type: object
+  #                   additionalProperties: false
+  #                   required: [path]
+  #                   properties:
+  #                     path:
+  #                       type: array
+  #                       minItems: 1
+  #                       items:
+  #                         type: string
+  #                         minLength: 1
+  #     category:
+  #       type: string
+  #     order:
+  #       type: integer
+  #     featured:
+  #       type: boolean
+  # @schema
   presets: {}
-  # Override path for metadata/presentation request signing key
+  # @schema
+  # type: string
+  # @schema
+  # -- Override path for metadata/presentation request signing key
   signCertPath: "/sign-cert-chain/tls.crt"
-  # Add extra files to the pod that will be mounted to /extra-files
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
+  # -- Add extra files to the pod that will be mounted to /extra-files
   # extraFiles:
     # external-sign-cert: |
     #   -----BEGIN CERTIFICATE-----
     #   ...
     #   -----END CERTIFICATE-----
   extraFiles: {}
-  # Advanced usage - see docs/CONFIG_OVERRIDES.md
+  # @schema
+  # type: object
+  # @schema
+  # -- Advanced usage - see docs/CONFIG_OVERRIDES.md
   configOverrides:
+    # @schema
+    # type: object
+    # @schema
     main:
+      # @schema
+      # type: object
+      # additionalProperties: true
+      # @schema
       "config.yaml": {}
+      # @schema
+      # type: object
+      # additionalProperties: true
+      # @schema
       "secrets.yaml.template": {}
 
+# @schema
+# type: object
+# @schema
 walletBackend:
+  # @schema
+  # type: object
+  # @schema
   attestation:
-    # Set to "etsi" (no "iss" claim per requirements) or "ietf"
+    # @schema
+    # type: string
+    # enum: ["etsi", "ietf"]
+    # @schema
+    # -- Set to "etsi" (no "iss" claim per requirements) or "ietf"
     mode: etsi
-    # Include CA certificate in certificate chain for attestation JWTs
-    # (not permitted by some conformance tests).
+    # @schema
+    # type: boolean
+    # @schema
+    # -- Include CA certificate in certificate chain for attestation JWTs
+    # -- (not permitted by some conformance tests).
     includeCaCertificate: false
+    # @schema
+    # type: boolean
+    # @schema
     fido2Enabled: false
-  # oidcGate uses the following redirectURI: https://<frontend-url>/id/<tenant-id>/oidc/cb
+  # @schema
+  # type: array
+  # @schema
+  # -- oidcGate uses the following redirectURI: https://<frontend-url>/id/<tenant-id>/oidc/cb
   # oidcGate:
   #   mode: "both"
   #   bind_identity: true
@@ -336,311 +946,1089 @@ walletBackend:
     - android:apk-key-hash:xAfybcO0yPlUA/Gko2tH6oIRb9Y+qa3uVtm0m/qW07Q
     - android:apk-key-hash:xAfybcO0yPlUA_Gko2tH6oIRb9Y-qa3uVtm0m_qW07Q
     - android:apk-key-hash:RlbwJAhVMvCUD1Ngog5qMZoLV1s4xr34SLaVCTnLsC8
-  # Add extra files to the pod that will be mounted to /extra-files
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
+  # -- Add extra files to the pod that will be mounted to /extra-files
   # extraFiles:
     # some-file.json: |
     #   {"foo": "bar"}
   extraFiles: {}
-  # Advanced usage - see docs/CONFIG_OVERRIDES.md
+  # @schema
+  # type: object
+  # @schema
+  # -- Advanced usage - see docs/CONFIG_OVERRIDES.md
   configOverrides:
+    # @schema
+    # type: object
+    # @schema
     server:
+      # @schema
+      # type: object
+      # @schema
       main:
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "backend.yaml": {}
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "registry.yaml": {}
+    # @schema
+    # type: object
+    # @schema
     configJob:
+      # @schema
+      # type: object
+      # @schema
       main:
+        # @schema
+        # type: object
+        # additionalProperties: true
+        # @schema
         "tenant.yaml": {}
 
+# @schema
+# type: object
+# @schema
 walletFrontend:
+  # @schema
+  # type: string
+  # @schema
   basePath: ""
+  # @schema
+  # type: string
+  # @schema
   policyLinks: "Privacy Policy::https://siros.org/policies/privacy-policy,End User License Agreement::https://siros.org/policies/end-user-license-agreement"
+  # @schema
+  # type: string
+  # @schema
   wellknownAppleAppIds: "X3YM693CZ3.org.siros.id,W36S8KLY7S.com.netzarchitekten.funkewallet,X3YM693CZ3.org.siros.wwwallet"
+  # @schema
+  # type: string
+  # @schema
   wellknownAndroidPackageNamesAndFingerprints: "io.yubicolabs.wwwwallet::E9:E7:07:2D:01:F5:D0:A8:B0:54:11:54:18:24:F0:19:EF:89:98:AE:EA:76:AA:A0:8E:DA:23:CC:C8:B7:DB:69,io.yubicolabs.wwwwallet::0C:4B:DE:80:E6:A4:F3:B3:19:58:2E:A9:1B:20:DA:DE:1A:8A:9C:DC:29:B5:1B:FC:89:37:90:B2:C6:8C:D8:C1,io.yubicolabs.wwwwallet::42:3A:33:70:A7:6D:C7:21:74:C2:FA:4B:26:EC:75:CC:08:B8:B5:0B:D0:D1:88:D3:BF:04:0A:B5:AB:CA:7B:7C,io.yubicolabs.wwwwallet::19:0D:81:C7:20:87:28:D1:CF:25:93:5D:6C:75:CE:4B:8A:A3:68:0C:8A:9A:7D:8B:FF:1A:E2:95:7B:F8:8A:F0,org.siros.id::42:3A:33:70:A7:6D:C7:21:74:C2:FA:4B:26:EC:75:CC:08:B8:B5:0B:D0:D1:88:D3:BF:04:0A:B5:AB:CA:7B:7C,org.siros.id::0C:4B:DE:80:E6:A4:F3:B3:19:58:2E:A9:1B:20:DA:DE:1A:8A:9C:DC:29:B5:1B:FC:89:37:90:B2:C6:8C:D8:C1"
-  # Optional: override favicon and logos (data URLs); theme JSON string
+  # @schema
+  # type: string
+  # @schema
+  # -- Optional: override favicon and logos (data URLs); theme JSON string
   faviconDataUrl: ""
+  # @schema
+  # type: string
+  # @schema
   logoLightDataUrl: ""
+  # @schema
+  # type: string
+  # @schema
   logoDarkDataUrl: ""
+  # @schema
+  # type: string
+  # @schema
   theme: ""
-  # Add extra files to the pod that will be mounted to /extra-files
-  # (in both the config-gen init container and the nginx container)
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
+  # -- Add extra files to the pod that will be mounted to /extra-files
+  # -- (in both the config-gen init container and the nginx container)
   # extraFiles:
     # some-file.json: |
     #   {"foo": "bar"}
   extraFiles: {}
+  # @schema
+  # type: object
+  # @schema
   scanPhysicalId:
+    # @schema
+    # type: boolean
+    # @schema
     enabled: false
+    # @schema
+    # type: string
+    # @schema
     facetecApiUrl: ""
 
-# go-r2ps-service (WSCA-BE / Remote PKCS#11 Signing Service)
+# @schema
+# type: object
+# @schema
+# -- go-r2ps-service (WSCA-BE / Remote PKCS#11 Signing Service)
 r2ps:
+  # @schema
+  # type: boolean
+  # @schema
   enabled: false
-  # Operating mode — comma-separated list of: wscd, wsca, admin, all
+  # @schema
+  # type: string
+  # enum: ["wcsd", "wsca", "admin", "all"]
+  # @schema
+  # -- Operating mode — comma-separated list of: wscd, wsca, admin, all
   mode: "all"
+  # @schema
+  # type: string
+  # @schema
   logLevel: "WARN"
-  # Admin API listen address (set empty to disable)
+  # @schema
+  # type: string
+  # @schema
+  # -- Admin API listen address (set empty to disable)
   adminListen: ":8081"
-  # PKCS#11 HSM configuration
+  # @schema
+  # type: object
+  # @schema
+  # -- PKCS#11 HSM configuration
   pkcs11:
-    # Path to the PKCS#11 shared library inside the container
+    # @schema
+    # type: string
+    # @schema
+    # -- Path to the PKCS#11 shared library inside the container
     modulePath: "/usr/lib/softhsm/libsofthsm2.so"
-    # Identify the token by label (preferred) or slot number
+    # @schema
+    # type: string
+    # @schema
+    # -- Identify the token by label (preferred) or slot number
     tokenLabel: "r2ps"
+    # @schema
+    # type: string
+    # @schema
     slotID: ""
-    # Number of concurrent PKCS#11 sessions
+    # @schema
+    # type: string
+    # @schema
+    # -- Number of concurrent PKCS#11 sessions
     poolSize: "4"
-    # hostPath for the directory containing the PKCS#11 module .so
-    # Set this when the HSM library is not baked into the container image.
-    # Example: /usr/lib/x86_64-linux-gnu/softhsm for SoftHSM on the node.
+    # @schema
+    # type: string
+    # @schema
+    # -- hostPath for the directory containing the PKCS#11 module .so
+    # -- Set this when the HSM library is not baked into the container image.
+    # -- Example: /usr/lib/x86_64-linux-gnu/softhsm for SoftHSM on the node.
     hostPath: ""
-    # hostPath for SoftHSM token storage (only for SoftHSM deployments)
+    # @schema
+    # type: string
+    # @schema
+    # -- hostPath for SoftHSM token storage (only for SoftHSM deployments)
     tokenHostPath: ""
+  # @schema
+  # type: string
+  # @schema
   hsmTimeout: "5s"
+  # @schema
+  # type: string
+  # @schema
   maxAttempts: "5"
+  # @schema
+  # type: string
+  # @schema
   lockoutDuration: "15m"
+  # @schema
+  # type: string
+  # @schema
   sessionTTL: "5m"
-  # MongoDB lifecycle store — use uri to override the default mongodb uri
+  # @schema
+  # type: object
+  # @schema
+  # -- MongoDB lifecycle store — use uri to override the default mongodb uri
   store:
+    # @schema
+    # type: string
+    # @schema
     uri: ""
+    # @schema
+    # type: string
+    # @schema
     database: "r2ps"
+    # @schema
+    # type: string
+    # @schema
     tlsEnabled: "true"
-  # Prometheus ServiceMonitor
+  # @schema
+  # type: object
+  # @schema
+  # -- Prometheus ServiceMonitor
   metrics:
+    # @schema
+    # type: boolean
+    # @schema
     enabled: false
+    # @schema
+    # type: string
+    # @schema
     interval: "30s"
-  # Extra env vars, volumes, and volume mounts for advanced use cases
-  # (e.g. mounting a CloudHSM or YubiHSM PKCS#11 config)
+  # @schema
+  # type: array
+  # @schema
+  # -- Extra env vars, volumes, and volume mounts for advanced use cases
+  # -- (e.g. mounting a CloudHSM or YubiHSM PKCS#11 config)
   extraEnv: []
+  # @schema
+  # type: array
+  # @schema
   extraVolumes: []
+  # @schema
+  # type: array
+  # @schema
   extraVolumeMounts: []
-  # Add extra files to the pod that will be mounted to /extra-files
+  # @schema
+  # type: object
+  # additionalProperties:
+  #   type: string
+  # @schema
+  # -- Add extra files to the pod that will be mounted to /extra-files
   # extraFiles:
     # some-file.json: |
     #   {"foo": "bar"}
   extraFiles: {}
 
+# @schema
+# type: object
+# @schema
 mongoBackup:
+  # @schema
+  # type: boolean
+  # @schema
   enabled: false
+  # @schema
+  # type: string
+  # @schema
   s3HostBase: ""
+  # @schema
+  # type: string
+  # @schema
   s3HostBucket: ""
+  # @schema
+  # type: string
+  # @schema
   s3BucketName: ""
+  # @schema
+  # type: integer
+  # @schema
   s3Port: 443
+  # @schema
+  # type: string
+  # @schema
   s3AccessKey: ""
+  # @schema
+  # type: string
+  # @schema
   agePublicKeys: ""
 
+# @schema
+# type: object
+# @schema
 images:
-  # Application images
+  # @schema
+  # type: string
+  # @schema
+  # -- Application images
   issuerRegistry: "ghcr.io/sirosfoundation/vc/registry:0.8.0-sirosid.0-amd64"
+  # @schema
+  # type: string
+  # @schema
   issuerApigw: "ghcr.io/sirosfoundation/vc/apigw:0.8.0-sirosid.0-amd64"
+  # @schema
+  # type: string
+  # @schema
   issuerCore: "ghcr.io/sirosfoundation/vc/issuer:0.8.0-sirosid.0-amd64"
+  # @schema
+  # type: string
+  # @schema
   verifier: "ghcr.io/sirosfoundation/vc/verifier:0.8.0-sirosid.0-amd64"
+  # @schema
+  # type: string
+  # @schema
   walletAdmin: "ghcr.io/sirosfoundation/go-wallet-admin:0.25.4"
+  # @schema
+  # type: string
+  # @schema
   walletBackend: "ghcr.io/sirosfoundation/go-wallet-backend:0.25.4"
+  # @schema
+  # type: string
+  # @schema
   walletFrontend: "ghcr.io/sirosfoundation/wallet-frontend:0.8.1"
+  # @schema
+  # type: string
+  # @schema
   pdp: "ghcr.io/sirosfoundation/go-trust:0.31.0"
+  # @schema
+  # type: string
+  # @schema
   otlpCollector: "docker.io/jaegertracing/jaeger:2.15.1"
+  # @schema
+  # type: string
+  # @schema
   r2ps: "ghcr.io/sirosfoundation/go-r2ps-service:0.1.0"
-  # Init/sidecar/shared images
+  # @schema
+  # type: string
+  # @schema
+  # -- Init/sidecar/shared images
   opsStackUtilities: "ghcr.io/sirosfoundation/ops_stack_utilities:0.2.1"
+  # @schema
+  # type: string
+  # @schema
   nginx: "ghcr.io/nginx/nginx-unprivileged:1.31.9-alpine"
+  # @schema
+  # type: string
+  # @schema
   alpine: "docker.io/library/alpine:3.24.4"
-  # MongoDB
+  # @schema
+  # type: string
+  # @schema
+  # -- MongoDB
   mongoCommunityVersion: "7.0.24"
 
+# @schema
+# type: object
+# @schema
 replicas:
+  # @schema
+  # type: integer
+  # @schema
   r2ps: 1
+  # @schema
+  # type: integer
+  # @schema
   otlpCollector: 1
+  # @schema
+  # type: integer
+  # @schema
   pdp: 1
+  # @schema
+  # type: integer
+  # @schema
   issuerRegistry: 1
+  # @schema
+  # type: integer
+  # @schema
   issuerApigw: 1
+  # @schema
+  # type: integer
+  # @schema
   issuerCore: 1
+  # @schema
+  # type: integer
+  # @schema
   verifier: 1
+  # @schema
+  # type: integer
+  # @schema
   walletBackend: 1
+  # @schema
+  # type: integer
+  # @schema
   walletFrontend: 1
+  # @schema
+  # type: integer
+  # @schema
   mongo: 3
 
-# PodDisruptionBudget minAvailable per component (number or percentage string e.g. "50%")
+# @schema
+# type: object
+# @schema
+# -- PodDisruptionBudget minAvailable per component (number or percentage string e.g. "50%")
 podDisruptionBudget:
+  # @schema
+  # type: object
+  # @schema
   r2ps:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
+  # @schema
+  # type: object
+  # @schema
   pdp:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
+  # @schema
+  # type: object
+  # @schema
   issuerRegistry:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
+  # @schema
+  # type: object
+  # @schema
   issuerApigw:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
+  # @schema
+  # type: object
+  # @schema
   issuerCore:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
+  # @schema
+  # type: object
+  # @schema
   verifier:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
+  # @schema
+  # type: object
+  # @schema
   walletBackend:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
+  # @schema
+  # type: object
+  # @schema
   walletFrontend:
+    # @schema
+    # type: integer
+    # @schema
     minAvailable: 0
 
+# @schema
+# type: object
+# @schema
 resources:
+  # @schema
+  # type: object
+  # @schema
   r2ps:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 50m
+      # @schema
+      # type: string
+      # @schema
       memory: 50M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 200m
+      # @schema
+      # type: string
+      # @schema
       memory: 150M
+  # @schema
+  # type: object
+  # @schema
   secretGenerator:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 20m
+      # @schema
+      # type: string
+      # @schema
       memory: 30M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 40m
+      # @schema
+      # type: string
+      # @schema
       memory: 60M
+  # @schema
+  # type: object
+  # @schema
   otlpCollector:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 4m
+      # @schema
+      # type: string
+      # @schema
       memory: 20M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 80m
+      # @schema
+      # type: string
+      # @schema
       memory: 100M
+  # @schema
+  # type: object
+  # @schema
   pdp:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 10m
+      # @schema
+      # type: string
+      # @schema
       memory: 30M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 20m
+      # @schema
+      # type: string
+      # @schema
       memory: 50M
+  # @schema
+  # type: object
+  # @schema
   issuerRegistry:
+    # @schema
+    # type: object
+    # @schema
     requests: 
+      # @schema
+      # type: string
+      # @schema
       cpu: 20m
+      # @schema
+      # type: string
+      # @schema
       memory: 100M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 150m
+      # @schema
+      # type: string
+      # @schema
       memory: 450M
+  # @schema
+  # type: object
+  # @schema
   issuerApigw:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 50m
+      # @schema
+      # type: string
+      # @schema
       memory: 40M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 100m
+      # @schema
+      # type: string
+      # @schema
       memory: 60M
+  # @schema
+  # type: object
+  # @schema
   issuerCore:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 30m
+      # @schema
+      # type: string
+      # @schema
       memory: 20M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 80m
+      # @schema
+      # type: string
+      # @schema
       memory: 50M
+  # @schema
+  # type: object
+  # @schema
   verifier:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 40m
+      # @schema
+      # type: string
+      # @schema
       memory: 310M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 80m
+      # @schema
+      # type: string
+      # @schema
       memory: 350M
+  # @schema
+  # type: object
+  # @schema
   walletBackend:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 10m
+      # @schema
+      # type: string
+      # @schema
       memory: 50M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 20m
+      # @schema
+      # type: string
+      # @schema
       memory: 80M
+  # @schema
+  # type: object
+  # @schema
   walletBackendConfig:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 15m
+      # @schema
+      # type: string
+      # @schema
       memory: 20M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 30m
+      # @schema
+      # type: string
+      # @schema
       memory: 40M
+  # @schema
+  # type: object
+  # @schema
   walletFrontend:
+    # @schema
+    # type: object
+    # @schema
     main:
+      # @schema
+      # type: object
+      # @schema
       requests:
+        # @schema
+        # type: string
+        # @schema
         cpu: 10m
+        # @schema
+        # type: string
+        # @schema
         memory: 30M
+      # @schema
+      # type: object
+      # @schema
       limits:
+        # @schema
+        # type: string
+        # @schema
         cpu: 20m
+        # @schema
+        # type: string
+        # @schema
         memory: 150M
+    # @schema
+    # type: object
+    # @schema
     configGen:
+      # @schema
+      # type: object
+      # @schema
       requests:
+        # @schema
+        # type: string
+        # @schema
         cpu: 150m
+        # @schema
+        # type: string
+        # @schema
         memory: 150M
+      # @schema
+      # type: object
+      # @schema
       limits:
+        # @schema
+        # type: string
+        # @schema
         cpu: 200m
+        # @schema
+        # type: string
+        # @schema
         memory: 250M
+  # @schema
+  # type: object
+  # @schema
   mongo:
+    # @schema
+    # type: object
+    # @schema
     mongod:
+      # @schema
+      # type: object
+      # @schema
       requests:
+        # @schema
+        # type: string
+        # @schema
         cpu: 200m
+        # @schema
+        # type: string
+        # @schema
         memory: 500M
+      # @schema
+      # type: object
+      # @schema
       limits:
+        # @schema
+        # type: string
+        # @schema
         cpu: 200m
+        # @schema
+        # type: string
+        # @schema
         memory: 500M
+    # @schema
+    # type: object
+    # @schema
     mongodbAgent:
+      # @schema
+      # type: object
+      # @schema
       requests:
+        # @schema
+        # type: string
+        # @schema
         cpu: 60m
+        # @schema
+        # type: string
+        # @schema
         memory: 150M
+      # @schema
+      # type: object
+      # @schema
       limits:
+        # @schema
+        # type: string
+        # @schema
         cpu: 60m
+        # @schema
+        # type: string
+        # @schema
         memory: 150M
+    # @schema
+    # type: object
+    # @schema
     mongodbAgentReadinessprobe:
+      # @schema
+      # type: object
+      # @schema
       requests:
+        # @schema
+        # type: string
+        # @schema
         cpu: 60m
+        # @schema
+        # type: string
+        # @schema
         memory: 75M
+      # @schema
+      # type: object
+      # @schema
       limits:
+        # @schema
+        # type: string
+        # @schema
         cpu: 60m
+        # @schema
+        # type: string
+        # @schema
         memory: 75M
+    # @schema
+    # type: object
+    # @schema
     mongodPosthook:
+      # @schema
+      # type: object
+      # @schema
       requests:
+        # @schema
+        # type: string
+        # @schema
         cpu: 30m
+        # @schema
+        # type: string
+        # @schema
         memory: 50M
+      # @schema
+      # type: object
+      # @schema
       limits:
+        # @schema
+        # type: string
+        # @schema
         cpu: 30m
+        # @schema
+        # type: string
+        # @schema
         memory: 50M
+  # @schema
+  # type: object
+  # @schema
   adminTools:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 5m
+      # @schema
+      # type: string
+      # @schema
       memory: 5M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 250m
+      # @schema
+      # type: string
+      # @schema
       memory: 500M
+  # @schema
+  # type: object
+  # @schema
   mongoBackup:
+    # @schema
+    # type: object
+    # @schema
     requests:
+      # @schema
+      # type: string
+      # @schema
       cpu: 5m
+      # @schema
+      # type: string
+      # @schema
       memory: 5M
+    # @schema
+    # type: object
+    # @schema
     limits:
+      # @schema
+      # type: string
+      # @schema
       cpu: 250m
+      # @schema
+      # type: string
+      # @schema
       memory: 500M
 
+# @schema
+# type: object
+# @schema
 storage:
+  # @schema
+  # type: object
+  # @schema
   mongo:
+    # @schema
+    # type: string
+    # @schema
     storageClassName: ""
+    # @schema
+    # type: string
+    # @schema
     data: 3Gi
+    # @schema
+    # type: string
+    # @schema
     logs: 10Mi
 
+# @schema
+# type: object
+# @schema
 secrets:
+  # @schema
+  # type: object
+  # @schema
   r2psMain:
+    # @schema
+    # type: string
+    # @schema
     name: r2ps-main
+    # @schema
+    # type: array
+    # @schema
     properties:
       - hsmPin
+  # @schema
+  # type: object
+  # @schema
   walletBackendMain:
+    # @schema
+    # type: string
+    # @schema
     name: wallet-backend-main
+    # @schema
+    # type: array
+    # @schema
     properties:
       - jwtSecret
       - adminToken
+  # @schema
+  # type: object
+  # @schema
   issuerRegistryMain:
+    # @schema
+    # type: string
+    # @schema
     name: issuer-registry-main
+    # @schema
+    # type: array
+    # @schema
     properties:
       - adminGuiPassword
+  # @schema
+  # type: object
+  # @schema
   issuerApigwMain:
+    # @schema
+    # type: string
+    # @schema
     name: issuer-apigw-main
+    # @schema
+    # type: array
+    # @schema
     properties:
       - oidcProviderClientSecret
       - apiAuthOidcClientSecret
+  # @schema
+  # type: object
+  # @schema
   verifierMain:
+    # @schema
+    # type: string
+    # @schema
     name: verifier-main
+    # @schema
+    # type: array
+    # @schema
     properties:
       - oidcProviderSubjectSalt
+  # @schema
+  # type: object
+  # @schema
   mongoBackupMain:
+    # @schema
+    # type: string
+    # @schema
     name: mongo-backup-main
+    # @schema
+    # type: array
+    # @schema
     properties:
       - s3CredentialFileContent
 
+# @schema
+# type: object
+# @schema
 networkPolicies:
+  # @schema
+  # type: integer
+  # @schema
   kubeApiserverPort: 6443
+  # @schema
+  # type: boolean
+  # @schema
   ciliumNetworkPolicies: false
