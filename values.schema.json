@@ -1,0 +1,2913 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "default": "",
+          "description": "Base domain used for building hostnames; you can override each hostname explicitly if needed.",
+          "title": "root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root"
+      ],
+      "title": "domain",
+      "type": "object"
+    },
+    "features": {
+      "additionalProperties": false,
+      "properties": {
+        "branding": {
+          "additionalProperties": false,
+          "properties": {
+            "faviconDataUrl": {
+              "default": "",
+              "description": "Only PNG images are supported (used by verifier and issuer-apigw)",
+              "title": "faviconDataUrl",
+              "type": "string"
+            },
+            "logoDataUrl": {
+              "default": "",
+              "title": "logoDataUrl",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "branding",
+          "type": "object"
+        },
+        "createNamespace": {
+          "default": true,
+          "title": "createNamespace",
+          "type": "boolean"
+        },
+        "credentialTypes": {
+          "additionalProperties": true,
+          "description": "Example configuration for extra credential types (used by issuer components, verifier and\nregistry in wallet-backend)\ncredentialTypes:\n  \"demo_2\":\n    vct: urn:demo:2\n    format: dc+sd-jwt\n    issuance:\n      authProvider: openid4vp\n      source: \"datastore\"\n      authOptions:\n        identityMappingAuthenticSource: \"MockTaxAuthority\"\n        scopes:\n          pid_1_5:\n            claims:\n              - given_name\n              - birthdate\n    vctm:\n      data: \u003cJSON STRING DATA\u003e\n  \"demo_3\":\n    vct: urn:demo:3\n    format: dc+sd-jwt\n    issuance:\n      authProvider: oidc\n      source: \"datastore\" # or \"assertion\" if the credential should be built dynamically via oidc claims\n      authOptions:\n        identityMappingAuthenticSource: \"MockTaxAuthority\"\n        claims:\n          - given_name\n          - family_name\n          - birthdate \n    vctm:\n      file: config/demo/vctm_demo_3.json\n  \"demo_4\":\n    vct: urn:demo:4\n    format: mso_mdoc\n    issuance:\n      authProvider: preauth # for credentials that should only be issued through preauthorized offers\n      source: \"datastore\"\n      authOptions: {}\n    vctm:\n      file: config/demo/vctm_demo_4.json",
+          "minProperties": 1,
+          "required": [],
+          "title": "credentialTypes",
+          "type": "object"
+        },
+        "disableCaching": {
+          "default": false,
+          "description": "Where possible, disable application-level caching. Useful for testing and debugging.",
+          "title": "disableCaching",
+          "type": "boolean"
+        },
+        "extraIssuers": {
+          "description": "Example configuration for extra issuers and verifiers (used by PDP and wallet-backend)\nextraIssuers:\n  - displayName: \"Foobar Inc. - Primary\"\n    url: https://issuer-1.example.com\n  - displayName: \"Foobar Inc. - Secondary\"\n    url: https://issuer-2.example.com\n    clientId: \"not-the-default-frontend-base-url\"\n    visible: false\nextraVerifiers:\n  - displayName: \"Foobar Inc.\"\n    url: https://verifier.example.com\n  - displayName: \"Foobar Inc. (test)\"\n    url: https://verifier.example.com\n    visible: false",
+          "items": {
+            "required": []
+          },
+          "title": "extraIssuers",
+          "type": "array"
+        },
+        "extraVerifiers": {
+          "items": {
+            "required": []
+          },
+          "title": "extraVerifiers",
+          "type": "array"
+        },
+        "extraWallets": {
+          "description": "Example configuration for extra wallets (used by verifier and issuer-apigw)\nextraWallets:\n  - displayName: \"Foobar Inc.\"\n    url: https://wallet.example.com/id/foobar",
+          "items": {
+            "required": []
+          },
+          "title": "extraWallets",
+          "type": "array"
+        },
+        "generateSecrets": {
+          "default": true,
+          "title": "generateSecrets",
+          "type": "boolean"
+        },
+        "otlpCollector": {
+          "default": false,
+          "title": "otlpCollector",
+          "type": "boolean"
+        },
+        "production": {
+          "default": false,
+          "description": "Set production mode to false for development mode with debug logging",
+          "title": "production",
+          "type": "boolean"
+        },
+        "requireInvite": {
+          "default": true,
+          "title": "requireInvite",
+          "type": "boolean"
+        },
+        "singleTenant": {
+          "default": true,
+          "title": "singleTenant",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "credentialTypes"
+      ],
+      "title": "features",
+      "type": "object"
+    },
+    "gateway": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "",
+          "description": "Shared Gateway to attach HTTPRoutes to",
+          "title": "name",
+          "type": "string"
+        },
+        "namespace": {
+          "default": "",
+          "title": "namespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "gateway",
+      "type": "object"
+    },
+    "global": {
+      "additionalProperties": false,
+      "properties": {
+        "certManager": {
+          "additionalProperties": false,
+          "properties": {
+            "common": {
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "default": true,
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "issuerRef": {
+                  "default": "common",
+                  "title": "issuerRef",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "common",
+              "type": "object"
+            },
+            "createIssuers": {
+              "default": true,
+              "description": "Use certManager to create issuers used for client certificates and credential signing",
+              "title": "createIssuers",
+              "type": "boolean"
+            },
+            "credentialSigning": {
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "default": true,
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "issuerRef": {
+                  "default": "creds",
+                  "title": "issuerRef",
+                  "type": "string"
+                },
+                "privateKeyAlgorithm": {
+                  "default": "ECDSA",
+                  "title": "privateKeyAlgorithm",
+                  "type": "string"
+                },
+                "privateKeySize": {
+                  "default": 256,
+                  "title": "privateKeySize",
+                  "type": "integer"
+                }
+              },
+              "required": [],
+              "title": "credentialSigning",
+              "type": "object"
+            },
+            "walletProvider": {
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "default": true,
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "issuerRef": {
+                  "default": "wallet-provider",
+                  "title": "issuerRef",
+                  "type": "string"
+                },
+                "privateKeyAlgorithm": {
+                  "default": "ECDSA",
+                  "title": "privateKeyAlgorithm",
+                  "type": "string"
+                },
+                "privateKeySize": {
+                  "default": 256,
+                  "title": "privateKeySize",
+                  "type": "integer"
+                }
+              },
+              "required": [],
+              "title": "walletProvider",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "certManager",
+          "type": "object"
+        },
+        "clusterDomain": {
+          "default": "cluster.local",
+          "title": "clusterDomain",
+          "type": "string"
+        },
+        "commonAnnotations": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [],
+          "title": "commonAnnotations",
+          "type": "object"
+        },
+        "commonLabels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels and annotations applied to all resources",
+          "required": [],
+          "title": "commonLabels",
+          "type": "object"
+        },
+        "imagePullPolicy": {
+          "default": "",
+          "title": "imagePullPolicy",
+          "type": "string"
+        },
+        "imagePullSecrets": {
+          "description": "PullPolicy and PullSecrets overrides for all images",
+          "items": {
+            "required": []
+          },
+          "title": "imagePullSecrets",
+          "type": "array"
+        },
+        "service": {
+          "additionalProperties": false,
+          "properties": {
+            "trafficDistribution": {
+              "default": "",
+              "title": "trafficDistribution",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "service",
+          "type": "object"
+        },
+        "topologySpreadConstraints": {
+          "description": "do not specify labelSelector or matchLabelKeys here, they are set in the templates",
+          "items": {
+            "required": []
+          },
+          "title": "topologySpreadConstraints",
+          "type": "array"
+        }
+      },
+      "required": [],
+      "title": "global",
+      "type": "object"
+    },
+    "hostnames": {
+      "additionalProperties": false,
+      "description": "Optional overrides; defaults are built from tenant.id and domain.root in templates",
+      "properties": {
+        "issuer": {
+          "default": "",
+          "title": "issuer",
+          "type": "string"
+        },
+        "issuerRegistry": {
+          "default": "",
+          "title": "issuerRegistry",
+          "type": "string"
+        },
+        "verifier": {
+          "default": "",
+          "title": "verifier",
+          "type": "string"
+        },
+        "walletBackend": {
+          "default": "",
+          "title": "walletBackend",
+          "type": "string"
+        },
+        "walletFrontend": {
+          "default": "",
+          "title": "walletFrontend",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "title": "hostnames",
+      "type": "object"
+    },
+    "images": {
+      "additionalProperties": false,
+      "properties": {
+        "alpine": {
+          "default": "docker.io/library/alpine:3.24.4",
+          "title": "alpine",
+          "type": "string"
+        },
+        "issuerApigw": {
+          "default": "ghcr.io/sirosfoundation/vc/apigw:0.8.0-sirosid.0-amd64",
+          "title": "issuerApigw",
+          "type": "string"
+        },
+        "issuerCore": {
+          "default": "ghcr.io/sirosfoundation/vc/issuer:0.8.0-sirosid.0-amd64",
+          "title": "issuerCore",
+          "type": "string"
+        },
+        "issuerRegistry": {
+          "default": "ghcr.io/sirosfoundation/vc/registry:0.8.0-sirosid.0-amd64",
+          "description": "Application images",
+          "title": "issuerRegistry",
+          "type": "string"
+        },
+        "mongoCommunityVersion": {
+          "default": "7.0.24",
+          "description": "MongoDB",
+          "title": "mongoCommunityVersion",
+          "type": "string"
+        },
+        "nginx": {
+          "default": "ghcr.io/nginx/nginx-unprivileged:1.31.9-alpine",
+          "title": "nginx",
+          "type": "string"
+        },
+        "opsStackUtilities": {
+          "default": "ghcr.io/sirosfoundation/ops_stack_utilities:0.2.1",
+          "description": "Init/sidecar/shared images",
+          "title": "opsStackUtilities",
+          "type": "string"
+        },
+        "otlpCollector": {
+          "default": "docker.io/jaegertracing/jaeger:2.15.1",
+          "title": "otlpCollector",
+          "type": "string"
+        },
+        "pdp": {
+          "default": "ghcr.io/sirosfoundation/go-trust:0.31.0",
+          "title": "pdp",
+          "type": "string"
+        },
+        "r2ps": {
+          "default": "ghcr.io/sirosfoundation/go-r2ps-service:0.1.0",
+          "title": "r2ps",
+          "type": "string"
+        },
+        "verifier": {
+          "default": "ghcr.io/sirosfoundation/vc/verifier:0.8.0-sirosid.0-amd64",
+          "title": "verifier",
+          "type": "string"
+        },
+        "walletAdmin": {
+          "default": "ghcr.io/sirosfoundation/go-wallet-admin:0.25.4",
+          "title": "walletAdmin",
+          "type": "string"
+        },
+        "walletBackend": {
+          "default": "ghcr.io/sirosfoundation/go-wallet-backend:0.25.4",
+          "title": "walletBackend",
+          "type": "string"
+        },
+        "walletFrontend": {
+          "default": "ghcr.io/sirosfoundation/wallet-frontend:0.8.1",
+          "title": "walletFrontend",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "title": "images",
+      "type": "object"
+    },
+    "issuer": {
+      "additionalProperties": false,
+      "properties": {
+        "apiAuth": {
+          "additionalProperties": false,
+          "properties": {
+            "jwks": {
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "default": false,
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "issuer": {
+                  "default": "",
+                  "title": "issuer",
+                  "type": "string"
+                },
+                "jwksData": {
+                  "default": "",
+                  "title": "jwksData",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "jwks",
+              "type": "object"
+            },
+            "oidc": {
+              "additionalProperties": false,
+              "properties": {
+                "clientId": {
+                  "default": "",
+                  "title": "clientId",
+                  "type": "string"
+                },
+                "enabled": {
+                  "default": false,
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "issuerUrl": {
+                  "default": "",
+                  "title": "issuerUrl",
+                  "type": "string"
+                },
+                "redirectUri": {
+                  "default": "",
+                  "title": "redirectUri",
+                  "type": "string"
+                },
+                "scopes": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "required": []
+                  },
+                  "title": "scopes",
+                  "type": "array"
+                }
+              },
+              "required": [],
+              "title": "oidc",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "apiAuth",
+          "type": "object"
+        },
+        "attachPseudonymSeed": {
+          "default": false,
+          "title": "attachPseudonymSeed",
+          "type": "boolean"
+        },
+        "authProviders": {
+          "additionalProperties": false,
+          "properties": {
+            "oidc": {
+              "additionalProperties": false,
+              "properties": {
+                "clientId": {
+                  "default": "",
+                  "description": "clientId: \"demo-issuer-shared\"",
+                  "title": "clientId",
+                  "type": "string"
+                },
+                "enabled": {
+                  "default": false,
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "issuerUrl": {
+                  "default": "",
+                  "description": "issuerUrl: \"https://demo-sso.common.siros.org/realms/demo\"",
+                  "title": "issuerUrl",
+                  "type": "string"
+                },
+                "scopes": {
+                  "items": {
+                    "required": []
+                  },
+                  "title": "scopes",
+                  "type": "array"
+                }
+              },
+              "required": [],
+              "title": "oidc",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "authProviders",
+          "type": "object"
+        },
+        "configOverrides": {
+          "additionalProperties": false,
+          "description": "Advanced usage - see docs/CONFIG_OVERRIDES.md",
+          "properties": {
+            "apigw": {
+              "additionalProperties": false,
+              "properties": {
+                "main": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "config.yaml": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "config.yaml",
+                      "type": "object"
+                    },
+                    "secrets.yaml.template": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "secrets.yaml.template",
+                      "type": "object"
+                    }
+                  },
+                  "required": [],
+                  "title": "main",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "apigw",
+              "type": "object"
+            },
+            "core": {
+              "additionalProperties": false,
+              "properties": {
+                "main": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "config.yaml": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "config.yaml",
+                      "type": "object"
+                    }
+                  },
+                  "required": [],
+                  "title": "main",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "core",
+              "type": "object"
+            },
+            "registry": {
+              "additionalProperties": false,
+              "properties": {
+                "main": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "config.yaml": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "config.yaml",
+                      "type": "object"
+                    },
+                    "secrets.yaml.template": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "secrets.yaml.template",
+                      "type": "object"
+                    }
+                  },
+                  "required": [],
+                  "title": "main",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "registry",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "configOverrides",
+          "type": "object"
+        },
+        "cors": {
+          "additionalProperties": false,
+          "properties": {
+            "extraAllowedOrigins": {
+              "items": {
+                "required": []
+              },
+              "title": "extraAllowedOrigins",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "cors",
+          "type": "object"
+        },
+        "datasourceAssertion": {
+          "additionalProperties": false,
+          "required": [],
+          "title": "datasourceAssertion",
+          "type": "object"
+        },
+        "datastoreImport": {
+          "additionalProperties": false,
+          "properties": {
+            "authenticSource": {
+              "default": "",
+              "description": "Default authentic source for datastore-sourced credential types, written\nto each scope's authentic_source where the type does not name its own in\nfeatures.credentialTypes.\u003cid\u003e.issuance.authOptions.identityMappingAuthenticSource.\nvc requires one on a datastore scope whose auth_provider is oidc, saml or\nopenid4vp, so a tenant whose documents all come from one source states it\nhere once instead of per type. Rendering fails, naming the credential\ntype, if such a scope has neither this nor its own.",
+              "title": "authenticSource",
+              "type": "string"
+            },
+            "documents": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "file"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "data"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "data": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "file": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "required": [],
+              "title": "documents",
+              "type": "object"
+            },
+            "users": {
+              "items": {
+                "required": []
+              },
+              "title": "users",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "datastoreImport",
+          "type": "object"
+        },
+        "enabled": {
+          "default": true,
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "extraFiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Add extra files to the pod that will be mounted to /extra-files\nextraFiles:\nexternal-sign-cert: |\n  -----BEGIN CERTIFICATE-----\n  ...\n  -----END CERTIFICATE-----",
+          "required": [],
+          "title": "extraFiles",
+          "type": "object"
+        },
+        "identitymappingImport": {
+          "additionalProperties": false,
+          "description": "max 1MB in total, use the API if you need more, since the feature is for quick testing.",
+          "properties": {
+            "identities": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "file"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "data"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "data": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "file": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "required": [],
+              "title": "identities",
+              "type": "object"
+            },
+            "users": {
+              "items": {
+                "required": []
+              },
+              "title": "users",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "identitymappingImport",
+          "type": "object"
+        },
+        "registry": {
+          "additionalProperties": false,
+          "properties": {
+            "adminGui": {
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "default": false,
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "username": {
+                  "default": "admin",
+                  "title": "username",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "adminGui",
+              "type": "object"
+            },
+            "sectionSize": {
+              "default": 1000000,
+              "description": "From the registry documentation: \"SectionSize is the number of entries (decoys) per section.\"\nIncreasing/decreasing this value will affect required CPU/memory to generate decoy entries\nand affect risk of information leakage.",
+              "title": "sectionSize",
+              "type": "integer"
+            },
+            "tokenRefreshInterval": {
+              "default": 43200,
+              "description": "Default: 12 hours",
+              "title": "tokenRefreshInterval",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "registry",
+          "type": "object"
+        },
+        "signCertPath": {
+          "default": "/sign-cert-chain/tls.crt",
+          "description": "Override path for credential/issuer metadata signing key",
+          "title": "signCertPath",
+          "type": "string"
+        },
+        "walletAttestation": {
+          "additionalProperties": false,
+          "description": "Enable attestation as client authentication (wallet to issuer)",
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "mode": {
+              "default": "etsi",
+              "enum": [
+                "etsi",
+                "ietf"
+              ],
+              "required": [],
+              "title": "mode"
+            },
+            "policyRules": {
+              "description": "Optional SPOCP rules to restrict issuance based on scope/attestation source (non-standard)",
+              "items": {
+                "required": []
+              },
+              "title": "policyRules",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "walletAttestation",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "issuer",
+      "type": "object"
+    },
+    "mongoBackup": {
+      "additionalProperties": false,
+      "properties": {
+        "agePublicKeys": {
+          "default": "",
+          "title": "agePublicKeys",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "s3AccessKey": {
+          "default": "",
+          "title": "s3AccessKey",
+          "type": "string"
+        },
+        "s3BucketName": {
+          "default": "",
+          "title": "s3BucketName",
+          "type": "string"
+        },
+        "s3HostBase": {
+          "default": "",
+          "title": "s3HostBase",
+          "type": "string"
+        },
+        "s3HostBucket": {
+          "default": "",
+          "title": "s3HostBucket",
+          "type": "string"
+        },
+        "s3Port": {
+          "default": 443,
+          "title": "s3Port",
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "title": "mongoBackup",
+      "type": "object"
+    },
+    "networkPolicies": {
+      "additionalProperties": false,
+      "properties": {
+        "ciliumNetworkPolicies": {
+          "default": false,
+          "title": "ciliumNetworkPolicies",
+          "type": "boolean"
+        },
+        "kubeApiserverPort": {
+          "default": 6443,
+          "title": "kubeApiserverPort",
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "title": "networkPolicies",
+      "type": "object"
+    },
+    "pdp": {
+      "additionalProperties": false,
+      "properties": {
+        "configOverrides": {
+          "additionalProperties": false,
+          "description": "Advanced usage - see docs/CONFIG_OVERRIDES.md",
+          "properties": {
+            "main": {
+              "additionalProperties": false,
+              "properties": {
+                "config.yaml": {
+                  "additionalProperties": false,
+                  "required": [],
+                  "title": "config.yaml",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "main",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "configOverrides",
+          "type": "object"
+        },
+        "default_whitelist": {
+          "default": true,
+          "description": "whitelist_template uses extraIssuers and extraVerifiers to build a URL whitelist\nand ignores any other configuration.",
+          "title": "default_whitelist",
+          "type": "boolean"
+        },
+        "disableTrustValidation": {
+          "default": false,
+          "description": "WARNING: Only set disableTrustValidation to true for testing",
+          "title": "disableTrustValidation",
+          "type": "boolean"
+        },
+        "externalUrl": {
+          "default": "http://pdp",
+          "title": "externalUrl",
+          "type": "string"
+        },
+        "extraFiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Add extra files to the pod that will be mounted to /extra-files\nextraFiles:\ntrust-anchor.pem: |\n  -----BEGIN CERTIFICATE-----\n  ...\n  -----END CERTIFICATE-----",
+          "required": [],
+          "title": "extraFiles",
+          "type": "object"
+        },
+        "extraRegistries": {
+          "additionalProperties": true,
+          "description": "See go-trust config for more details.\nhttps://github.com/sirosfoundation/go-trust/",
+          "required": [],
+          "title": "extraRegistries",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "pdp",
+      "type": "object"
+    },
+    "podDisruptionBudget": {
+      "additionalProperties": false,
+      "description": "PodDisruptionBudget minAvailable per component (number or percentage string e.g. \"50%\")",
+      "properties": {
+        "issuerApigw": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "issuerApigw",
+          "type": "object"
+        },
+        "issuerCore": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "issuerCore",
+          "type": "object"
+        },
+        "issuerRegistry": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "issuerRegistry",
+          "type": "object"
+        },
+        "pdp": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "pdp",
+          "type": "object"
+        },
+        "r2ps": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "r2ps",
+          "type": "object"
+        },
+        "verifier": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "verifier",
+          "type": "object"
+        },
+        "walletBackend": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "walletBackend",
+          "type": "object"
+        },
+        "walletFrontend": {
+          "additionalProperties": false,
+          "properties": {
+            "minAvailable": {
+              "default": 0,
+              "title": "minAvailable",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "title": "walletFrontend",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "podDisruptionBudget",
+      "type": "object"
+    },
+    "r2ps": {
+      "additionalProperties": false,
+      "description": "go-r2ps-service (WSCA-BE / Remote PKCS#11 Signing Service)",
+      "properties": {
+        "adminListen": {
+          "default": ":8081",
+          "description": "Admin API listen address (set empty to disable)",
+          "title": "adminListen",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "extraEnv": {
+          "description": "Extra env vars, volumes, and volume mounts for advanced use cases\n(e.g. mounting a CloudHSM or YubiHSM PKCS#11 config)",
+          "items": {
+            "required": []
+          },
+          "title": "extraEnv",
+          "type": "array"
+        },
+        "extraFiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Add extra files to the pod that will be mounted to /extra-files\nextraFiles:\nsome-file.json: |\n  {\"foo\": \"bar\"}",
+          "required": [],
+          "title": "extraFiles",
+          "type": "object"
+        },
+        "extraVolumeMounts": {
+          "items": {
+            "required": []
+          },
+          "title": "extraVolumeMounts",
+          "type": "array"
+        },
+        "extraVolumes": {
+          "items": {
+            "required": []
+          },
+          "title": "extraVolumes",
+          "type": "array"
+        },
+        "hsmTimeout": {
+          "default": "5s",
+          "title": "hsmTimeout",
+          "type": "string"
+        },
+        "lockoutDuration": {
+          "default": "15m",
+          "title": "lockoutDuration",
+          "type": "string"
+        },
+        "logLevel": {
+          "default": "WARN",
+          "title": "logLevel",
+          "type": "string"
+        },
+        "maxAttempts": {
+          "default": "5",
+          "title": "maxAttempts",
+          "type": "string"
+        },
+        "metrics": {
+          "additionalProperties": false,
+          "description": "Prometheus ServiceMonitor",
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "interval": {
+              "default": "30s",
+              "title": "interval",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "metrics",
+          "type": "object"
+        },
+        "mode": {
+          "default": "all",
+          "description": "Operating mode — comma-separated list of: wscd, wsca, admin, all",
+          "enum": [
+            "wcsd",
+            "wsca",
+            "admin",
+            "all"
+          ],
+          "title": "mode",
+          "type": "string"
+        },
+        "pkcs11": {
+          "additionalProperties": false,
+          "description": "PKCS#11 HSM configuration",
+          "properties": {
+            "hostPath": {
+              "default": "",
+              "description": "hostPath for the directory containing the PKCS#11 module .so\nSet this when the HSM library is not baked into the container image.\nExample: /usr/lib/x86_64-linux-gnu/softhsm for SoftHSM on the node.",
+              "title": "hostPath",
+              "type": "string"
+            },
+            "modulePath": {
+              "default": "/usr/lib/softhsm/libsofthsm2.so",
+              "description": "Path to the PKCS#11 shared library inside the container",
+              "title": "modulePath",
+              "type": "string"
+            },
+            "poolSize": {
+              "default": "4",
+              "description": "Number of concurrent PKCS#11 sessions",
+              "title": "poolSize",
+              "type": "string"
+            },
+            "slotID": {
+              "default": "",
+              "title": "slotID",
+              "type": "string"
+            },
+            "tokenHostPath": {
+              "default": "",
+              "description": "hostPath for SoftHSM token storage (only for SoftHSM deployments)",
+              "title": "tokenHostPath",
+              "type": "string"
+            },
+            "tokenLabel": {
+              "default": "r2ps",
+              "description": "Identify the token by label (preferred) or slot number",
+              "title": "tokenLabel",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "pkcs11",
+          "type": "object"
+        },
+        "sessionTTL": {
+          "default": "5m",
+          "title": "sessionTTL",
+          "type": "string"
+        },
+        "store": {
+          "additionalProperties": false,
+          "description": "MongoDB lifecycle store — use uri to override the default mongodb uri",
+          "properties": {
+            "database": {
+              "default": "r2ps",
+              "title": "database",
+              "type": "string"
+            },
+            "tlsEnabled": {
+              "default": "true",
+              "title": "tlsEnabled",
+              "type": "string"
+            },
+            "uri": {
+              "default": "",
+              "title": "uri",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "store",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "r2ps",
+      "type": "object"
+    },
+    "replicas": {
+      "additionalProperties": false,
+      "properties": {
+        "issuerApigw": {
+          "default": 1,
+          "title": "issuerApigw",
+          "type": "integer"
+        },
+        "issuerCore": {
+          "default": 1,
+          "title": "issuerCore",
+          "type": "integer"
+        },
+        "issuerRegistry": {
+          "default": 1,
+          "title": "issuerRegistry",
+          "type": "integer"
+        },
+        "mongo": {
+          "default": 3,
+          "title": "mongo",
+          "type": "integer"
+        },
+        "otlpCollector": {
+          "default": 1,
+          "title": "otlpCollector",
+          "type": "integer"
+        },
+        "pdp": {
+          "default": 1,
+          "title": "pdp",
+          "type": "integer"
+        },
+        "r2ps": {
+          "default": 1,
+          "title": "r2ps",
+          "type": "integer"
+        },
+        "verifier": {
+          "default": 1,
+          "title": "verifier",
+          "type": "integer"
+        },
+        "walletBackend": {
+          "default": 1,
+          "title": "walletBackend",
+          "type": "integer"
+        },
+        "walletFrontend": {
+          "default": 1,
+          "title": "walletFrontend",
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "title": "replicas",
+      "type": "object"
+    },
+    "resources": {
+      "additionalProperties": false,
+      "properties": {
+        "adminTools": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "250m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "500M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "5m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "5M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "adminTools",
+          "type": "object"
+        },
+        "issuerApigw": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "100m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "60M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "50m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "40M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "issuerApigw",
+          "type": "object"
+        },
+        "issuerCore": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "80m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "50M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "30m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "20M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "issuerCore",
+          "type": "object"
+        },
+        "issuerRegistry": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "150m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "450M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "20m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "100M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "issuerRegistry",
+          "type": "object"
+        },
+        "mongo": {
+          "additionalProperties": false,
+          "properties": {
+            "mongod": {
+              "additionalProperties": false,
+              "properties": {
+                "limits": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "200m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "500M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "limits",
+                  "type": "object"
+                },
+                "requests": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "200m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "500M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "requests",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "mongod",
+              "type": "object"
+            },
+            "mongodPosthook": {
+              "additionalProperties": false,
+              "properties": {
+                "limits": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "30m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "50M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "limits",
+                  "type": "object"
+                },
+                "requests": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "30m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "50M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "requests",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "mongodPosthook",
+              "type": "object"
+            },
+            "mongodbAgent": {
+              "additionalProperties": false,
+              "properties": {
+                "limits": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "60m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "150M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "limits",
+                  "type": "object"
+                },
+                "requests": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "60m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "150M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "requests",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "mongodbAgent",
+              "type": "object"
+            },
+            "mongodbAgentReadinessprobe": {
+              "additionalProperties": false,
+              "properties": {
+                "limits": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "60m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "75M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "limits",
+                  "type": "object"
+                },
+                "requests": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "60m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "75M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "requests",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "mongodbAgentReadinessprobe",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "mongo",
+          "type": "object"
+        },
+        "mongoBackup": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "250m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "500M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "5m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "5M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "mongoBackup",
+          "type": "object"
+        },
+        "otlpCollector": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "80m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "100M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "4m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "20M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "otlpCollector",
+          "type": "object"
+        },
+        "pdp": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "20m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "50M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "10m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "30M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "pdp",
+          "type": "object"
+        },
+        "r2ps": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "200m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "150M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "50m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "50M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "r2ps",
+          "type": "object"
+        },
+        "secretGenerator": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "40m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "60M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "20m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "30M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "secretGenerator",
+          "type": "object"
+        },
+        "verifier": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "80m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "350M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "40m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "310M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "verifier",
+          "type": "object"
+        },
+        "walletBackend": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "20m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "80M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "10m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "50M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "walletBackend",
+          "type": "object"
+        },
+        "walletBackendConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "30m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "40M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "limits",
+              "type": "object"
+            },
+            "requests": {
+              "additionalProperties": false,
+              "properties": {
+                "cpu": {
+                  "default": "15m",
+                  "title": "cpu",
+                  "type": "string"
+                },
+                "memory": {
+                  "default": "20M",
+                  "title": "memory",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "requests",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "walletBackendConfig",
+          "type": "object"
+        },
+        "walletFrontend": {
+          "additionalProperties": false,
+          "properties": {
+            "configGen": {
+              "additionalProperties": false,
+              "properties": {
+                "limits": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "200m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "250M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "limits",
+                  "type": "object"
+                },
+                "requests": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "150m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "150M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "requests",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "configGen",
+              "type": "object"
+            },
+            "main": {
+              "additionalProperties": false,
+              "properties": {
+                "limits": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "20m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "150M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "limits",
+                  "type": "object"
+                },
+                "requests": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cpu": {
+                      "default": "10m",
+                      "title": "cpu",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "default": "30M",
+                      "title": "memory",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "title": "requests",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "main",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "walletFrontend",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "resources",
+      "type": "object"
+    },
+    "secrets": {
+      "additionalProperties": false,
+      "properties": {
+        "issuerApigwMain": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "issuer-apigw-main",
+              "title": "name",
+              "type": "string"
+            },
+            "properties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "properties",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "issuerApigwMain",
+          "type": "object"
+        },
+        "issuerRegistryMain": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "issuer-registry-main",
+              "title": "name",
+              "type": "string"
+            },
+            "properties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "properties",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "issuerRegistryMain",
+          "type": "object"
+        },
+        "mongoBackupMain": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "mongo-backup-main",
+              "title": "name",
+              "type": "string"
+            },
+            "properties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "properties",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "mongoBackupMain",
+          "type": "object"
+        },
+        "r2psMain": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "r2ps-main",
+              "title": "name",
+              "type": "string"
+            },
+            "properties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "properties",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "r2psMain",
+          "type": "object"
+        },
+        "verifierMain": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "verifier-main",
+              "title": "name",
+              "type": "string"
+            },
+            "properties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "properties",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "verifierMain",
+          "type": "object"
+        },
+        "walletBackendMain": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "wallet-backend-main",
+              "title": "name",
+              "type": "string"
+            },
+            "properties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "properties",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "walletBackendMain",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "secrets",
+      "type": "object"
+    },
+    "storage": {
+      "additionalProperties": false,
+      "properties": {
+        "mongo": {
+          "additionalProperties": false,
+          "properties": {
+            "data": {
+              "default": "3Gi",
+              "title": "data",
+              "type": "string"
+            },
+            "logs": {
+              "default": "10Mi",
+              "title": "logs",
+              "type": "string"
+            },
+            "storageClassName": {
+              "default": "",
+              "title": "storageClassName",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "mongo",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "storage",
+      "type": "object"
+    },
+    "tenant": {
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "default": "",
+          "title": "displayName",
+          "type": "string"
+        },
+        "id": {
+          "default": "",
+          "description": "Logical tenant identifier, used in configs and hostnames",
+          "title": "id",
+          "type": "string"
+        },
+        "namespace": {
+          "default": "",
+          "description": "If empty, .Release.Namespace will be used. But should this even be a thing? Helm can manage the namespace right?",
+          "title": "namespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "tenant",
+      "type": "object"
+    },
+    "verifier": {
+      "additionalProperties": false,
+      "properties": {
+        "clientIdScheme": {
+          "default": "x509_san_dns",
+          "description": "Set to \"x509_san_dns\", \"x509_hash\" or \"did\" (used for verifier to wallet)",
+          "enum": [
+            "x509_san_dns",
+            "x509_hash",
+            "did"
+          ],
+          "title": "clientIdScheme",
+          "type": "string"
+        },
+        "configOverrides": {
+          "additionalProperties": false,
+          "description": "Advanced usage - see docs/CONFIG_OVERRIDES.md",
+          "properties": {
+            "main": {
+              "additionalProperties": false,
+              "properties": {
+                "config.yaml": {
+                  "additionalProperties": true,
+                  "required": [],
+                  "title": "config.yaml",
+                  "type": "object"
+                },
+                "secrets.yaml.template": {
+                  "additionalProperties": true,
+                  "required": [],
+                  "title": "secrets.yaml.template",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "main",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "configOverrides",
+          "type": "object"
+        },
+        "dcapi": {
+          "additionalProperties": false,
+          "properties": {
+            "deepLinkScheme": {
+              "default": "",
+              "title": "deepLinkScheme",
+              "type": "string"
+            },
+            "enabled": {
+              "default": false,
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "responseMode": {
+              "default": "dc_api.jwt",
+              "title": "responseMode",
+              "type": "string"
+            },
+            "useJar": {
+              "default": false,
+              "title": "useJar",
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "title": "dcapi",
+          "type": "object"
+        },
+        "did": {
+          "default": "",
+          "description": "If not set, defaults to \"did:web:\u003cverifier-hostname\u003e\" if clientIdScheme is \"did\"",
+          "title": "did",
+          "type": "string"
+        },
+        "enabled": {
+          "default": true,
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "extraFiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Add extra files to the pod that will be mounted to /extra-files\nextraFiles:\nexternal-sign-cert: |\n  -----BEGIN CERTIFICATE-----\n  ...\n  -----END CERTIFICATE-----",
+          "required": [],
+          "title": "extraFiles",
+          "type": "object"
+        },
+        "oidcProvider": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": true,
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "staticClients": {
+              "description": "See: https://github.com/SUNET/vc/blob/main/docs/CONFIGURATION.md#static_clients-entry",
+              "items": {
+                "required": []
+              },
+              "title": "staticClients",
+              "type": "array"
+            },
+            "subjectType": {
+              "default": "pairwise",
+              "description": "Set to \"pairwise\" or \"public\"",
+              "enum": [
+                "pairwise",
+                "public"
+              ],
+              "title": "subjectType",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "oidcProvider",
+          "type": "object"
+        },
+        "presentationRequestTemplates": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "claim_mappings": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "dcql": {
+                "additionalProperties": true,
+                "properties": {
+                  "credentials": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "claims": {
+                          "items": {
+                            "additionalProperties": true,
+                            "properties": {
+                              "path": {
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "path"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "format": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "id": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "meta": {
+                          "additionalProperties": true,
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "format",
+                        "meta",
+                        "claims"
+                      ],
+                      "type": "object"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "credentials"
+                ],
+                "type": "object"
+              },
+              "description": {
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "oidc_scopes": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "oidc_scopes",
+              "dcql",
+              "claim_mappings"
+            ],
+            "type": "object"
+          },
+          "description": "Example configuration for extra presentation request templates\npresentationRequestTemplates:\n  \"demo_3-all\":\n    enabled: true\n    name: \"demo_3 - All claims\"\n    description: \"Request all claims for demo credentials\"\n    version: \"1.0\"\n    oidc_scopes:\n      - \"demo_3-all\"\n    dcql:\n      credentials:\n        - id: \"demo_3\"\n          format: \"dc+sd-jwt\"\n          meta:\n            vct_values:\n              - \"urn:demo:3\"\n          claims:\n            - path: [\"given_name\"]\n            - path: [\"family_name\"]\n            - path: [\"email\"]\n    claim_mappings:\n      \"*\": \"*\"",
+          "required": [],
+          "title": "presentationRequestTemplates",
+          "type": "object"
+        },
+        "presets": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "credentials": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "claims": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "path": {
+                                "items": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "path"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "exclude_claims": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "path": {
+                                "items": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "path"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                },
+                "minProperties": 1,
+                "type": "object"
+              },
+              "featured": {
+                "type": "boolean"
+              },
+              "order": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "credentials"
+            ],
+            "type": "object"
+          },
+          "required": [],
+          "title": "presets",
+          "type": "object"
+        },
+        "signCertPath": {
+          "default": "/sign-cert-chain/tls.crt",
+          "description": "Override path for metadata/presentation request signing key",
+          "title": "signCertPath",
+          "type": "string"
+        },
+        "walletAttestation": {
+          "additionalProperties": false,
+          "description": "Enable attestation as client authentication (wallet to verifier)",
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "mode": {
+              "default": "etsi",
+              "enum": [
+                "etsi",
+                "ietf"
+              ],
+              "title": "mode",
+              "type": "string"
+            },
+            "policyRules": {
+              "description": "Optional SPOCP rules to restrict verification based on scope/attestation source (non-standard)",
+              "items": {
+                "required": []
+              },
+              "title": "policyRules",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "walletAttestation",
+          "type": "object"
+        },
+        "zkCircuits": {
+          "additionalProperties": false,
+          "properties": {
+            "sources": {
+              "items": {
+                "required": []
+              },
+              "title": "sources",
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "zkCircuits",
+          "type": "object"
+        }
+      },
+      "required": [],
+      "title": "verifier",
+      "type": "object"
+    },
+    "walletBackend": {
+      "additionalProperties": false,
+      "properties": {
+        "attestation": {
+          "additionalProperties": false,
+          "properties": {
+            "fido2Enabled": {
+              "default": false,
+              "title": "fido2Enabled",
+              "type": "boolean"
+            },
+            "includeCaCertificate": {
+              "default": false,
+              "description": "Include CA certificate in certificate chain for attestation JWTs\n(not permitted by some conformance tests).",
+              "title": "includeCaCertificate",
+              "type": "boolean"
+            },
+            "mode": {
+              "default": "etsi",
+              "description": "Set to \"etsi\" (no \"iss\" claim per requirements) or \"ietf\"",
+              "enum": [
+                "etsi",
+                "ietf"
+              ],
+              "title": "mode",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "attestation",
+          "type": "object"
+        },
+        "configOverrides": {
+          "additionalProperties": false,
+          "description": "Advanced usage - see docs/CONFIG_OVERRIDES.md",
+          "properties": {
+            "configJob": {
+              "additionalProperties": false,
+              "properties": {
+                "main": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "tenant.yaml": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "tenant.yaml",
+                      "type": "object"
+                    }
+                  },
+                  "required": [],
+                  "title": "main",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "configJob",
+              "type": "object"
+            },
+            "server": {
+              "additionalProperties": false,
+              "properties": {
+                "main": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "backend.yaml": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "backend.yaml",
+                      "type": "object"
+                    },
+                    "registry.yaml": {
+                      "additionalProperties": true,
+                      "required": [],
+                      "title": "registry.yaml",
+                      "type": "object"
+                    }
+                  },
+                  "required": [],
+                  "title": "main",
+                  "type": "object"
+                }
+              },
+              "required": [],
+              "title": "server",
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "configOverrides",
+          "type": "object"
+        },
+        "extraFiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Add extra files to the pod that will be mounted to /extra-files\nextraFiles:\nsome-file.json: |\n  {\"foo\": \"bar\"}",
+          "required": [],
+          "title": "extraFiles",
+          "type": "object"
+        },
+        "extraRpOrigins": {
+          "description": "oidcGate uses the following redirectURI: https://\u003cfrontend-url\u003e/id/\u003ctenant-id\u003e/oidc/cb\noidcGate:\n  mode: \"both\"\n  bind_identity: true\n  required_claims:\n    email_verified: true\n  registration_op:\n    display_name: \"Corporate SSO\"\n    issuer: \"https://login.acme.com\"\n    client_id: \"wallet-app\"\n    scopes: \"openid profile email\"\nextraTenants:\n - id: \"extra-tenant\"\n   name: \"Extra Tenant\"\n   display_name: \"Extra Tenant\"\n   require_invite: false\n   trust_config:\n     pdp_url: http://pdp/\n   issuers:\n     - credential_issuer_identifier: https://issuer.example.com\n       client_id: https://wallet.example.com/cb\n       visible: true\n   verifiers:\n     - name: \"Extra Verifier\"\n       url: https://verifier.example.com\n       visible: true",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": []
+          },
+          "title": "extraRpOrigins",
+          "type": "array"
+        }
+      },
+      "required": [],
+      "title": "walletBackend",
+      "type": "object"
+    },
+    "walletFrontend": {
+      "additionalProperties": false,
+      "properties": {
+        "basePath": {
+          "default": "",
+          "title": "basePath",
+          "type": "string"
+        },
+        "extraFiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Add extra files to the pod that will be mounted to /extra-files\n(in both the config-gen init container and the nginx container)\nextraFiles:\nsome-file.json: |\n  {\"foo\": \"bar\"}",
+          "required": [],
+          "title": "extraFiles",
+          "type": "object"
+        },
+        "faviconDataUrl": {
+          "default": "",
+          "description": "Optional: override favicon and logos (data URLs); theme JSON string",
+          "title": "faviconDataUrl",
+          "type": "string"
+        },
+        "logoDarkDataUrl": {
+          "default": "",
+          "title": "logoDarkDataUrl",
+          "type": "string"
+        },
+        "logoLightDataUrl": {
+          "default": "",
+          "title": "logoLightDataUrl",
+          "type": "string"
+        },
+        "policyLinks": {
+          "default": "Privacy Policy::https://siros.org/policies/privacy-policy,End User License Agreement::https://siros.org/policies/end-user-license-agreement",
+          "title": "policyLinks",
+          "type": "string"
+        },
+        "scanPhysicalId": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "facetecApiUrl": {
+              "default": "",
+              "title": "facetecApiUrl",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "scanPhysicalId",
+          "type": "object"
+        },
+        "theme": {
+          "default": "",
+          "title": "theme",
+          "type": "string"
+        },
+        "wellknownAndroidPackageNamesAndFingerprints": {
+          "default": "io.yubicolabs.wwwwallet::E9:E7:07:2D:01:F5:D0:A8:B0:54:11:54:18:24:F0:19:EF:89:98:AE:EA:76:AA:A0:8E:DA:23:CC:C8:B7:DB:69,io.yubicolabs.wwwwallet::0C:4B:DE:80:E6:A4:F3:B3:19:58:2E:A9:1B:20:DA:DE:1A:8A:9C:DC:29:B5:1B:FC:89:37:90:B2:C6:8C:D8:C1,io.yubicolabs.wwwwallet::42:3A:33:70:A7:6D:C7:21:74:C2:FA:4B:26:EC:75:CC:08:B8:B5:0B:D0:D1:88:D3:BF:04:0A:B5:AB:CA:7B:7C,io.yubicolabs.wwwwallet::19:0D:81:C7:20:87:28:D1:CF:25:93:5D:6C:75:CE:4B:8A:A3:68:0C:8A:9A:7D:8B:FF:1A:E2:95:7B:F8:8A:F0,org.siros.id::42:3A:33:70:A7:6D:C7:21:74:C2:FA:4B:26:EC:75:CC:08:B8:B5:0B:D0:D1:88:D3:BF:04:0A:B5:AB:CA:7B:7C,org.siros.id::0C:4B:DE:80:E6:A4:F3:B3:19:58:2E:A9:1B:20:DA:DE:1A:8A:9C:DC:29:B5:1B:FC:89:37:90:B2:C6:8C:D8:C1",
+          "title": "wellknownAndroidPackageNamesAndFingerprints",
+          "type": "string"
+        },
+        "wellknownAppleAppIds": {
+          "default": "X3YM693CZ3.org.siros.id,W36S8KLY7S.com.netzarchitekten.funkewallet,X3YM693CZ3.org.siros.wwwallet",
+          "title": "wellknownAppleAppIds",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "title": "walletFrontend",
+      "type": "object"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
