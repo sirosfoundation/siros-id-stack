@@ -95,7 +95,6 @@ apigw:
           uri: {{ include "siros-id.branding.logoDataUrl" . | quote }}
           alt_text: Logotype for issuer
     {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
-    notification_endpoint: https://{{ $hostnameIssuer }}/notification
     credential_encryption:
       keys:
         - private_key_path: /credential-encryption-cert/tls.key
