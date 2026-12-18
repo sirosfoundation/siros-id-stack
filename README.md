@@ -81,10 +81,11 @@ something about a legal person *through* the natural person representing it,
 which is how they would be issued in a live setting.
 
 `nym_auth` derives its claims directly from the presented PID, without a
-datastore lookup. The secret generator keeps `credentialDerivationSeed` and
-`credentialEncryptionKey` in `issuer-apigw-main` even when `nym_auth` is disabled.
-If you manage this Secret yourself, provide these keys for `nym_auth` and keep
-the derivation seed stable across redeployments.
+datastore lookup. The secret generator keeps `credentialDerivationSeed` in
+`issuer-apigw-main` even when `nym_auth` is disabled. If you manage this Secret
+yourself, provide the seed for `nym_auth` and keep it stable across redeployments.
+When `issuer.apigw.credentialEncryption.enabled` is true, cert-manager
+provisions the separate P-256 encryption key and reuses it on renewal.
 
 The sample documents in `config/demo` give both demo identities a company of
 their own, so either one can exercise the full set:
