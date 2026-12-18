@@ -245,6 +245,8 @@ issuer:
         - email
 
 verifier:
+  nymAuth:
+    enabled: true
   presets:
     "Demo: PID":
       credentials:
@@ -283,6 +285,19 @@ verifier:
           claims:
             - path: ["bank_account", "iban"]
             - path: ["account_ownership", "owner_name"]
+    "Demo: Nym authentication":
+      credentials:
+        nym_auth:
+          format: zkp_req
+          validate: nym_auth
+          source_format: mso_mdoc
+          req:
+            - fn_id: pseudonym
+              return: nym
+              params:
+                config: known-offender-matching-ssc
+                ver: 1
+                prf: sha-256
   presentationRequestTemplates: 
     "demo_pid_rb_1_5_basic":
       name: "Demo PID RB 1.5 - Basic Profile"

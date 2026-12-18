@@ -253,6 +253,12 @@ verifier:
     deepLinkScheme: ""
   zkCircuits:
     sources: []
+  nymAuth:
+    enabled: false
+    vegaCircuit:
+      url: "https://zk-circuits-test.fly.dev/v1/artifacts/sha256/b457ba5382eb7604ef035e790f2cb24f0cd5fdcd065f383ff1c2c49fab1bb4df"
+      sha256: "4da5e73afb9be2682e70be793c9956a73304e21f31246aa10da0d3e95c926425"
+      bytes: 12205144
   oidcProvider:
     enabled: true
     # Set to "pairwise" or "public"
@@ -448,6 +454,7 @@ images:
   opsStackUtilities: "ghcr.io/sirosfoundation/ops_stack_utilities:0.2.1"
   nginx: "ghcr.io/nginx/nginx-unprivileged:1.31.9-alpine"
   alpine: "docker.io/library/alpine:3.24.4"
+  python: "docker.io/library/python:3.14.11-alpine3.24"
   # MongoDB
   mongoCommunityVersion: "7.0.24"
 

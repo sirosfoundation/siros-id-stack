@@ -89,6 +89,12 @@ Cert-manager provisions the apigw's P-256 encryption key even when credential
 encryption is disabled, and reuses it on renewal. The apigw only uses the key
 when `issuer.apigw.credentialEncryption.enabled` is true.
 
+`verifier.nymAuth.enabled` verifies `nym_auth` pseudonym proofs with the Vega
+circuit. An init container downloads the circuit from
+`verifier.nymAuth.vegaCircuit.url`, so the verifier needs outbound access to
+it. The verifier checks the decompressed file against
+`verifier.nymAuth.vegaCircuit.sha256` and `bytes` before using it.
+
 The sample documents in `config/demo` give both demo identities a company of
 their own, so either one can exercise the full set:
 
