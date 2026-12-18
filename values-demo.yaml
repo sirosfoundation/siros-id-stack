@@ -172,23 +172,24 @@ features:
       issuance:
         authProvider: openid4vp
         source: "presentation"
-        from:
-          demo_pid_rb_1_5:
-            required_claims:
-              - path: [birthdate]
-              - path: [issuing_country]
-              - path: [personal_administrative_number]
-            derivations:
-              - copy:
-                  input: [birthdate]
-                  output: [eu.europa.ec.eudi.nym_auth.1, birth_date]
-              - hash_commitment:
-                  path: [eu.europa.ec.eudi.nym_auth.1, ssc]
-                  opening:
-                    hkdf:
-                      secret_path: /main-secrets/credentialDerivationSeed
-                      inputs: [[issuing_country], [personal_administrative_number]]
-                      bytes: 16
+        authOptions:
+          from:
+            demo_pid_rb_1_5:
+              required_claims:
+                - path: [birthdate]
+                - path: [issuing_country]
+                - path: [personal_administrative_number]
+              derivations:
+                - copy:
+                    input: [birthdate]
+                    output: [eu.europa.ec.eudi.nym_auth.1, birth_date]
+                - hash_commitment:
+                    path: [eu.europa.ec.eudi.nym_auth.1, ssc]
+                    opening:
+                      hkdf:
+                        secret_path: /main-secrets/credentialDerivationSeed
+                        inputs: [[issuing_country], [personal_administrative_number]]
+                        bytes: 16
 
 issuer:
   apigw:

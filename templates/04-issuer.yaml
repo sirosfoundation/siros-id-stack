@@ -182,7 +182,7 @@ apigw:
         {{- range $id, $data := . }}
         {{ $id | quote }}:
           auth_provider: {{ $data.issuance.authProvider | quote }}
-          from: {{- toYamlPretty $data.issuance.from | nindent 12 }}
+          from: {{- toYamlPretty $data.issuance.authOptions.from | nindent 12 }}
         {{- end }}
     {{- end }}
   {{- if .Values.issuer.authProviders.oidc.enabled }}
