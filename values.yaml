@@ -194,6 +194,11 @@ issuer:
     # Optional SPOCP rules to restrict issuance based on scope/attestation source (non-standard)
     policyRules: []
   attachPseudonymSeed: false
+  apigw:
+    credentialEncryption:
+      enabled: false
+      requestEncryptionRequired: false
+      responseEncryptionRequired: false
   registry:
     # From the registry documentation: "SectionSize is the number of entries (decoys) per section."
     # Increasing/decreasing this value will affect required CPU/memory to generate decoy entries
@@ -632,6 +637,8 @@ secrets:
     properties:
       - oidcProviderClientSecret
       - apiAuthOidcClientSecret
+  issuerApigwNymAuth:
+    name: issuer-apigw-nym-auth
   verifierMain:
     name: verifier-main
     properties:

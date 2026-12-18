@@ -60,6 +60,7 @@ The following must be set in your values overlays (the chart defaults alone are 
 | `demo_pid_rb_1_5` | registry URL | OIDC login, from the datastore |
 | `ehic` | `urn:eudi:ehic:1` | PID presentation |
 | `diploma` | `urn:eudi:diploma:1` | PID presentation |
+| `nym_auth` | `eu.europa.ec.eudi.nym_auth.1` | PID presentation |
 | `ebw_oid` | `uri:eu.ebw.oid.1` | PID presentation |
 | `eucc` | `urn:eudi:eucc:1` | PID presentation |
 | `eu_poa` | `uri:eu.eudi.eu-poa.1` | PID presentation |

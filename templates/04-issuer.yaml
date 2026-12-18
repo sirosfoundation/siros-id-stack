@@ -58,7 +58,7 @@ common:
   branding:
     favicon_path: /branding-assets/favicon.png
     logo_path: /branding-assets/logo.png
-  credential_metadata: {{- include "siros-id.vc.credentialMetadata" . | nindent 4 }}
+  credential_metadata: {{- include "siros-id.vc.credentialMetadataApigw" . | nindent 4 }}
 apigw:
   public_url: https://{{ $hostnameIssuer }}
   api_server:
@@ -93,6 +93,14 @@ apigw:
         logo:
           uri: {{ include "siros-id.branding.logoDataUrl" . | quote }}
           alt_text: Logotype for issuer
+    {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
+    notification_endpoint: https://{{ $hostnameIssuer }}/notification
+    credential_encryption:
+      keys:
+        - private_key_path: /nym-auth/credentialEncryptionKey
+      request_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.requestEncryptionRequired }}
+      response_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.responseEncryptionRequired }}
+    {{- end }}
   {{- if (or .Values.issuer.identitymappingImport.identities .Values.issuer.identitymappingImport.users) }}
   identity_mapping_import:
     file_paths:
@@ -156,6 +164,9 @@ apigw:
           {{- if $authenticSource }}
           authentic_source: {{ $authenticSource | quote }}
           {{- end }}
+          {{- if and $.Values.issuer.apigw.credentialEncryption.enabled $data.derivations }}
+          derivations: {{- toYamlPretty $data.derivations | nindent 12 }}
+          {{- end }}
           {{- if eq $data.issuance.authProvider "oidc" }}
           auth_claims: {{- $data.issuance.authOptions.claims | toYamlPretty | nindent 12 }}
           {{- else if eq $data.issuance.authProvider "openid4vp" }}
@@ -163,6 +174,12 @@ apigw:
             {{- range $scopeid, $scope := $data.issuance.authOptions.scopes }}
             {{ $scopeid | quote }}:
               auth_claims: {{- $scope.claims | toYamlPretty | nindent 16 }}
+              {{- with $scope.identityAttributes }}
+              identity_attributes: {{- toYamlPretty . | nindent 16 }}
+              {{- end }}
+              {{- with $scope.documentClaims }}
+              document_claims: {{- toYamlPretty . | nindent 16 }}
+              {{- end }}
             {{- end }}
           {{- end }}
         {{- end -}}
@@ -556,6 +573,11 @@ spec:
         - name: documents
           configMap:
             name: issuer-documents
+        {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
+        - name: nym-auth
+          secret:
+            secretName: {{ .Values.secrets.issuerApigwNymAuth.name }}
+        {{- end }}
       initContainers:
         {{- include "siros-id.certChainGenInitContainer" . | nindent 8 }}
         - name: branding-gen
@@ -621,6 +643,11 @@ spec:
             - name: documents
               mountPath: /documents
               readOnly: true
+            {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
+            - name: nym-auth
+              mountPath: /nym-auth
+              readOnly: true
+            {{- end }}
 ---
 {{ include "siros-id.podDisruptionBudget" (list . (dict "name" "issuer-apigw" "minAvailable" .Values.podDisruptionBudget.issuerApigw.minAvailable)) }}
 

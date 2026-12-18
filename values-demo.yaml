@@ -159,8 +159,46 @@ features:
                 - given_name
                 - family_name
                 - birthdate
+    "nym_auth":
+      vct: eu.europa.ec.eudi.nym_auth.1
+      format: mso_mdoc
+      vctm:
+        file: "config/demo/vctm_nym_auth.json"
+      auxiliaryData:
+        to_wallet:
+          - type: hash_commitment
+            alg: sha-256
+            path: [eu.europa.ec.eudi.nym_auth.1, ssc]
+      derivations:
+        - hash_commitment:
+            path: [eu.europa.ec.eudi.nym_auth.1, ssc]
+            opening:
+              hkdf:
+                secret_path: /nym-auth/nymAuthSeed
+                inputs: [issuing_country, personal_administrative_number]
+                bytes: 16
+      issuance:
+        authProvider: openid4vp
+        source: "datastore"
+        authOptions:
+          identityMappingAuthenticSource: "MockTaxAuthority"
+          scopes:
+            demo_pid_rb_1_5:
+              claims:
+                - given_name
+                - family_name
+                - birthdate
+              identityAttributes:
+                birthdate: birth_date
+              documentClaims:
+                birthdate: birth_date
+                issuing_country: issuing_country
+                personal_administrative_number: personal_administrative_number
 
 issuer:
+  apigw:
+    credentialEncryption:
+      enabled: true
   # Current limitation: Identity mappings are only created using this feature, never updated.
   identitymappingImport:
     identities:
@@ -190,6 +228,8 @@ issuer:
         file: "config/demo/issuer_documents_eu_poa.json"
       iban_ov:
         file: "config/demo/issuer_documents_iban_ov.json"
+      nym_auth:
+        file: "config/demo/issuer_documents_nym_auth.json"
     users:
       - "100"
       - "102"
