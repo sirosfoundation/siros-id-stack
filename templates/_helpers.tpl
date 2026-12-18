@@ -95,7 +95,7 @@ annotations: {{- toYamlPretty . | nindent 2 }}
 {{- end -}}
 
 {{- define "siros-id.vc.credentialMetadataApigw" -}}
-{{- include "siros-id.vc.credentialMetadata.render" (list . .Values.issuer.apigw.credentialEncryption.enabled) -}}
+{{- include "siros-id.vc.credentialMetadata.render" (list . true) -}}
 {{- end -}}
 
 {{- define "siros-id.vc.credentialMetadata.render" -}}

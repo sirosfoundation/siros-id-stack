@@ -169,31 +169,26 @@ features:
           - type: hash_commitment
             alg: sha-256
             path: [eu.europa.ec.eudi.nym_auth.1, ssc]
-      derivations:
-        - hash_commitment:
-            path: [eu.europa.ec.eudi.nym_auth.1, ssc]
-            opening:
-              hkdf:
-                secret_path: /nym-auth/nymAuthSeed
-                inputs: [issuing_country, personal_administrative_number]
-                bytes: 16
       issuance:
         authProvider: openid4vp
-        source: "datastore"
-        authOptions:
-          identityMappingAuthenticSource: "MockTaxAuthority"
-          scopes:
-            demo_pid_rb_1_5:
-              claims:
-                - given_name
-                - family_name
-                - birthdate
-              identityAttributes:
-                birthdate: birth_date
-              documentClaims:
-                birthdate: birth_date
-                issuing_country: issuing_country
-                personal_administrative_number: personal_administrative_number
+        source: "presentation"
+        from:
+          demo_pid_rb_1_5:
+            required_claims:
+              - path: [birthdate]
+              - path: [issuing_country]
+              - path: [personal_administrative_number]
+            derivations:
+              - copy:
+                  input: [birthdate]
+                  output: [eu.europa.ec.eudi.nym_auth.1, birth_date]
+              - hash_commitment:
+                  path: [eu.europa.ec.eudi.nym_auth.1, ssc]
+                  opening:
+                    hkdf:
+                      secret_path: /nym-auth/nymAuthSeed
+                      inputs: [[issuing_country], [personal_administrative_number]]
+                      bytes: 16
 
 issuer:
   apigw:
@@ -228,8 +223,6 @@ issuer:
         file: "config/demo/issuer_documents_eu_poa.json"
       iban_ov:
         file: "config/demo/issuer_documents_iban_ov.json"
-      nym_auth:
-        file: "config/demo/issuer_documents_nym_auth.json"
     users:
       - "100"
       - "102"

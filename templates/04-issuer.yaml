@@ -47,6 +47,7 @@ registry:
 {{- $basePathWalletFrontend := include "siros-id.hostname.walletFrontendBasePath" . -}}
 {{- $assertionCredentials := include "siros-id.vc.credentialTypesBySource" (list . "assertion") | fromYaml -}}
 {{- $datastoreCredentials := include "siros-id.vc.credentialTypesBySource" (list . "datastore") | fromYaml -}}
+{{- $presentationCredentials := include "siros-id.vc.credentialTypesBySource" (list . "presentation") | fromYaml -}}
 common:
   {{- include "siros-id.vc.config.mongo" (list . "vc") | nindent 2 }}
   secret_file_path: /secrets-rendered/secrets.yaml
@@ -164,9 +165,6 @@ apigw:
           {{- if $authenticSource }}
           authentic_source: {{ $authenticSource | quote }}
           {{- end }}
-          {{- if and $.Values.issuer.apigw.credentialEncryption.enabled $data.derivations }}
-          derivations: {{- toYamlPretty $data.derivations | nindent 12 }}
-          {{- end }}
           {{- if eq $data.issuance.authProvider "oidc" }}
           auth_claims: {{- $data.issuance.authOptions.claims | toYamlPretty | nindent 12 }}
           {{- else if eq $data.issuance.authProvider "openid4vp" }}
@@ -174,16 +172,19 @@ apigw:
             {{- range $scopeid, $scope := $data.issuance.authOptions.scopes }}
             {{ $scopeid | quote }}:
               auth_claims: {{- $scope.claims | toYamlPretty | nindent 16 }}
-              {{- with $scope.identityAttributes }}
-              identity_attributes: {{- toYamlPretty . | nindent 16 }}
-              {{- end }}
-              {{- with $scope.documentClaims }}
-              document_claims: {{- toYamlPretty . | nindent 16 }}
-              {{- end }}
             {{- end }}
           {{- end }}
         {{- end -}}
       {{- end }}
+    {{- end }}
+    {{- with $presentationCredentials }}
+    presentation:
+      scopes:
+        {{- range $id, $data := . }}
+        {{ $id | quote }}:
+          auth_provider: {{ $data.issuance.authProvider | quote }}
+          from: {{- toYamlPretty $data.issuance.from | nindent 12 }}
+        {{- end }}
     {{- end }}
   {{- if .Values.issuer.authProviders.oidc.enabled }}
   auth_providers:
