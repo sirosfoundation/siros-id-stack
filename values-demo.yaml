@@ -186,7 +186,7 @@ features:
                   path: [eu.europa.ec.eudi.nym_auth.1, ssc]
                   opening:
                     hkdf:
-                      secret_path: /nym-auth/nymAuthSeed
+                      secret_path: /main-secrets/credentialDerivationSeed
                       inputs: [[issuing_country], [personal_administrative_number]]
                       bytes: 16
 

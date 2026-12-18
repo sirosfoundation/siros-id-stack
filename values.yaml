@@ -637,8 +637,6 @@ secrets:
     properties:
       - oidcProviderClientSecret
       - apiAuthOidcClientSecret
-  issuerApigwNymAuth:
-    name: issuer-apigw-nym-auth
   verifierMain:
     name: verifier-main
     properties:

@@ -80,6 +80,12 @@ out of the datastore. Business attestations work this way because they say
 something about a legal person *through* the natural person representing it,
 which is how they would be issued in a live setting.
 
+`nym_auth` derives its claims directly from the presented PID, without a
+datastore lookup. The secret generator keeps `credentialDerivationSeed` and
+`credentialEncryptionKey` in `issuer-apigw-main` even when `nym_auth` is disabled.
+If you manage this Secret yourself, provide these keys for `nym_auth` and keep
+the derivation seed stable across redeployments.
+
 The sample documents in `config/demo` give both demo identities a company of
 their own, so either one can exercise the full set:
 

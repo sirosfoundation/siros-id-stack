@@ -98,7 +98,7 @@ apigw:
     notification_endpoint: https://{{ $hostnameIssuer }}/notification
     credential_encryption:
       keys:
-        - private_key_path: /nym-auth/credentialEncryptionKey
+        - private_key_path: /main-secrets/credentialEncryptionKey
       request_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.requestEncryptionRequired }}
       response_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.responseEncryptionRequired }}
     {{- end }}
@@ -574,11 +574,6 @@ spec:
         - name: documents
           configMap:
             name: issuer-documents
-        {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
-        - name: nym-auth
-          secret:
-            secretName: {{ .Values.secrets.issuerApigwNymAuth.name }}
-        {{- end }}
       initContainers:
         {{- include "siros-id.certChainGenInitContainer" . | nindent 8 }}
         - name: branding-gen
@@ -620,6 +615,9 @@ spec:
             - name: main-config
               mountPath: /main-config
               readOnly: true
+            - name: main-secrets
+              mountPath: /main-secrets
+              readOnly: true
             - name: secrets-rendered
               mountPath: /secrets-rendered
               readOnly: true
@@ -644,11 +642,6 @@ spec:
             - name: documents
               mountPath: /documents
               readOnly: true
-            {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
-            - name: nym-auth
-              mountPath: /nym-auth
-              readOnly: true
-            {{- end }}
 ---
 {{ include "siros-id.podDisruptionBudget" (list . (dict "name" "issuer-apigw" "minAvailable" .Values.podDisruptionBudget.issuerApigw.minAvailable)) }}
 
