@@ -256,7 +256,7 @@ verifier:
   nymAuth:
     enabled: false
     vegaCircuit:
-      url: "https://zk-circuits-test.fly.dev/v1/artifacts/sha256/b457ba5382eb7604ef035e790f2cb24f0cd5fdcd065f383ff1c2c49fab1bb4df"
+      url: "https://api.circuits.siros.org/v1/artifacts/sha256/b457ba5382eb7604ef035e790f2cb24f0cd5fdcd065f383ff1c2c49fab1bb4df"
       sha256: "4da5e73afb9be2682e70be793c9956a73304e21f31246aa10da0d3e95c926425"
       bytes: 12205144
   oidcProvider:
