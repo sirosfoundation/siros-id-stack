@@ -283,16 +283,20 @@ spec:
           volumeMounts:
             - name: circuits
               mountPath: /circuits
-          command:
-            - /bin/sh
-            - -ec
+          env:
+            - name: CIRCUIT_URL
+              value: {{ .Values.verifier.nymAuth.vegaCircuit.url | quote }}
+          args:
+            - /bin/bash
+            - -c
             - |
-              archive=/circuits/nym_auth-vega-ssc.bin.zst
-              curl --fail --silent --show-error --location --max-time 60 --output "$archive" -- "$1"
-              zstd -dc "$archive" > /circuits/nym_auth-vega-ssc.bin
-              rm "$archive"
-            - circuits-fetch
-            - {{ .Values.verifier.nymAuth.vegaCircuit.url | quote }}
+              set -euo pipefail
+              CIRCUIT_PATH=/circuits/nym_auth-vega-ssc.bin
+              curl \
+                --fail --silent --show-error --location --max-time 60 \
+                -- "${CIRCUIT_URL}" \
+              | zstd -dc > "${CIRCUIT_PATH}.tmp"
+              mv "${CIRCUIT_PATH}.tmp" "${CIRCUIT_PATH}"
         {{- end }}
       containers:
         - name: main
