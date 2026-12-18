@@ -98,7 +98,7 @@ apigw:
     notification_endpoint: https://{{ $hostnameIssuer }}/notification
     credential_encryption:
       keys:
-        - private_key_path: /credential-encryption/tls.key
+        - private_key_path: /credential-encryption-cert/tls.key
       request_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.requestEncryptionRequired }}
       response_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.responseEncryptionRequired }}
     {{- end }}
@@ -553,7 +553,7 @@ spec:
         - name: main-secrets
           secret:
             secretName: issuer-apigw-main
-        - name: credential-encryption
+        - name: credential-encryption-cert
           secret:
             secretName: issuer-apigw-credential-encryption-cert
             items:
@@ -628,8 +628,8 @@ spec:
             - name: main-secrets
               mountPath: /main-secrets
               readOnly: true
-            - name: credential-encryption
-              mountPath: /credential-encryption
+            - name: credential-encryption-cert
+              mountPath: /credential-encryption-cert
               readOnly: true
             - name: secrets-rendered
               mountPath: /secrets-rendered

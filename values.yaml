@@ -637,6 +637,9 @@ secrets:
     properties:
       - oidcProviderClientSecret
       - apiAuthOidcClientSecret
+      - credentialDerivationSeed
+    base64urlProperties:
+      - credentialDerivationSeed
   verifierMain:
     name: verifier-main
     properties:
