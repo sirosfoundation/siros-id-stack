@@ -53,6 +53,27 @@ verifier:
       sources: {{- toYamlPretty . | nindent 6 }}
     {{- end }}
   {{- end }}
+  {{- with .Values.verifier.nymAuth }}
+  {{- if .enabled }}
+  {{- if ne $.Values.verifier.clientIdScheme "x509_san_dns" }}
+  {{- fail "verifier.nymAuth requires verifier.clientIdScheme x509_san_dns" }}
+  {{- end }}
+  nym_auth:
+    enable: true
+    verifier_id: {{ printf "x509_san_dns:%s" $hostnameVerifier | quote }}
+    circuits:
+      allow:
+        - system_id: urn:circuits:vega:nym_auth:v1
+          config: known-offender-matching-ssc
+          artifact_path: /circuits/nym_auth-vega-ssc.bin
+          artifact_sha256: {{ .vegaCircuit.sha256 | quote }}
+          artifact_bytes: {{ int64 .vegaCircuit.bytes }}
+  preferred_vp_formats:
+    zkp_req:
+      system_id_values: [urn:circuits:vega:nym_auth:v1]
+      proof_system_values: [vega-v1]
+  {{- end }}
+  {{- end }}
   inbound:
     openid4vp:
       token_endpoint: https://{{ $hostnameVerifier }}/token
@@ -227,6 +248,10 @@ spec:
         - name: secrets-rendered
           emptyDir:
             medium: Memory
+        {{- if .Values.verifier.nymAuth.enabled }}
+        - name: circuits
+          emptyDir: {}
+        {{- end }}
       initContainers:
         {{- include "siros-id.certChainGenInitContainer" . | nindent 8 }}
         - name: branding-gen
@@ -250,6 +275,29 @@ spec:
         {{- include "siros-id.secretsRendererInitContainer" (list . (dict
           "secretName" "verifier-main"
           "envs" (dict "OIDC_PROVIDER_SUBJECT_SALT" "oidcProviderSubjectSalt"))) | nindent 8 }}
+        {{- if .Values.verifier.nymAuth.enabled }}
+        - name: circuits-fetch
+          image: {{ .Values.images.opsStackUtilities | quote }}
+          {{- include "siros-id.imagePullPolicy" . | nindent 10 }}
+          {{- include "siros-id.containerSecurityContext" (dict) | nindent 10 }}
+          volumeMounts:
+            - name: circuits
+              mountPath: /circuits
+          env:
+            - name: CIRCUIT_URL
+              value: {{ .Values.verifier.nymAuth.vegaCircuit.url | quote }}
+          args:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+              CIRCUIT_PATH=/circuits/nym_auth-vega-ssc.bin
+              curl \
+                --fail --silent --show-error --location --max-time 60 \
+                -- "${CIRCUIT_URL}" \
+              | zstd -dc > "${CIRCUIT_PATH}.tmp"
+              mv "${CIRCUIT_PATH}.tmp" "${CIRCUIT_PATH}"
+        {{- end }}
       containers:
         - name: main
           image: {{ .Values.images.verifier | quote }}
@@ -290,6 +338,11 @@ spec:
             - name: extra-files
               mountPath: /extra-files
               readOnly: true
+            {{- if .Values.verifier.nymAuth.enabled }}
+            - name: circuits
+              mountPath: /circuits
+              readOnly: true
+            {{- end }}
 
 ---
 {{ include "siros-id.podDisruptionBudget" (list . (dict "name" "verifier" "minAvailable" .Values.podDisruptionBudget.verifier.minAvailable)) }}

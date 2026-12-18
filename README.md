@@ -60,6 +60,7 @@ The following must be set in your values overlays (the chart defaults alone are 
 | `demo_pid_rb_1_5` | registry URL | OIDC login, from the datastore |
 | `ehic` | `urn:eudi:ehic:1` | PID presentation |
 | `diploma` | `urn:eudi:diploma:1` | PID presentation |
+| `nym_auth` | `eu.europa.ec.eudi.nym_auth.1` | PID presentation |
 | `ebw_oid` | `uri:eu.ebw.oid.1` | PID presentation |
 | `eucc` | `urn:eudi:eucc:1` | PID presentation |
 | `eu_poa` | `uri:eu.eudi.eu-poa.1` | PID presentation |
@@ -78,6 +79,22 @@ PID - given name, family name, date of birth - selects which documents come
 out of the datastore. Business attestations work this way because they say
 something about a legal person *through* the natural person representing it,
 which is how they would be issued in a live setting.
+
+`nym_auth` derives its claims directly from the presented PID, without a
+datastore lookup. The secret generator keeps `credentialDerivationSeed` in
+`issuer-apigw-main` even when `nym_auth` is disabled. If you manage this Secret
+yourself, provide a base64url-encoded seed of at least 32 bytes (before
+encoding) for `nym_auth` and keep it stable across redeployments.
+Cert-manager provisions the apigw's P-256 encryption key even when credential
+encryption is disabled, and reuses it on renewal. The apigw only uses the key
+when `issuer.apigw.credentialEncryption.enabled` is true.
+
+`verifier.nymAuth.enabled` verifies `nym_auth` pseudonym proofs with the Vega
+circuit. An init container using `images.opsStackUtilities` (with `curl` and
+`zstd`) downloads and decompresses the circuit from
+`verifier.nymAuth.vegaCircuit.url`, so the verifier needs outbound access to
+it. The verifier checks the decompressed file against
+`verifier.nymAuth.vegaCircuit.sha256` and `bytes` before using it.
 
 The sample documents in `config/demo` give both demo identities a company of
 their own, so either one can exercise the full set:

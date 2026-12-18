@@ -47,6 +47,7 @@ registry:
 {{- $basePathWalletFrontend := include "siros-id.hostname.walletFrontendBasePath" . -}}
 {{- $assertionCredentials := include "siros-id.vc.credentialTypesBySource" (list . "assertion") | fromYaml -}}
 {{- $datastoreCredentials := include "siros-id.vc.credentialTypesBySource" (list . "datastore") | fromYaml -}}
+{{- $presentationCredentials := include "siros-id.vc.credentialTypesBySource" (list . "presentation") | fromYaml -}}
 common:
   {{- include "siros-id.vc.config.mongo" (list . "vc") | nindent 2 }}
   secret_file_path: /secrets-rendered/secrets.yaml
@@ -93,6 +94,13 @@ apigw:
         logo:
           uri: {{ include "siros-id.branding.logoDataUrl" . | quote }}
           alt_text: Logotype for issuer
+    {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
+    credential_encryption:
+      keys:
+        - private_key_path: /credential-encryption-cert/tls.key
+      request_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.requestEncryptionRequired }}
+      response_encryption_required: {{ .Values.issuer.apigw.credentialEncryption.responseEncryptionRequired }}
+    {{- end }}
   {{- if (or .Values.issuer.identitymappingImport.identities .Values.issuer.identitymappingImport.users) }}
   identity_mapping_import:
     file_paths:
@@ -167,6 +175,15 @@ apigw:
           {{- end }}
         {{- end -}}
       {{- end }}
+    {{- end }}
+    {{- with $presentationCredentials }}
+    presentation:
+      scopes:
+        {{- range $id, $data := . }}
+        {{ $id | quote }}:
+          auth_provider: {{ $data.issuance.authProvider | quote }}
+          from: {{- toYamlPretty $data.issuance.authOptions.from | nindent 12 }}
+        {{- end }}
     {{- end }}
   {{- if .Values.issuer.authProviders.oidc.enabled }}
   auth_providers:
@@ -500,6 +517,10 @@ data:
   }}
 
 ---
+{{ include "siros-id.certificate" (list . (dict
+  "name" "issuer-apigw-credential-encryption" "ou" "services" "usages" (list "key agreement") "rotationPolicy" "Never")) }}
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -531,6 +552,12 @@ spec:
         - name: main-secrets
           secret:
             secretName: issuer-apigw-main
+        - name: credential-encryption-cert
+          secret:
+            secretName: issuer-apigw-credential-encryption-cert
+            items:
+              - key: tls.key
+                path: tls.key
         - name: vctms
           configMap:
             name: vctms
@@ -596,6 +623,12 @@ spec:
           volumeMounts:
             - name: main-config
               mountPath: /main-config
+              readOnly: true
+            - name: main-secrets
+              mountPath: /main-secrets
+              readOnly: true
+            - name: credential-encryption-cert
+              mountPath: /credential-encryption-cert
               readOnly: true
             - name: secrets-rendered
               mountPath: /secrets-rendered

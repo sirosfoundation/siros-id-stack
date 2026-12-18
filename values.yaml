@@ -194,6 +194,11 @@ issuer:
     # Optional SPOCP rules to restrict issuance based on scope/attestation source (non-standard)
     policyRules: []
   attachPseudonymSeed: false
+  apigw:
+    credentialEncryption:
+      enabled: false
+      requestEncryptionRequired: false
+      responseEncryptionRequired: false
   registry:
     # From the registry documentation: "SectionSize is the number of entries (decoys) per section."
     # Increasing/decreasing this value will affect required CPU/memory to generate decoy entries
@@ -248,6 +253,12 @@ verifier:
     deepLinkScheme: ""
   zkCircuits:
     sources: []
+  nymAuth:
+    enabled: false
+    vegaCircuit:
+      url: "https://api.circuits.siros.org/v1/artifacts/sha256/b457ba5382eb7604ef035e790f2cb24f0cd5fdcd065f383ff1c2c49fab1bb4df"
+      sha256: "4da5e73afb9be2682e70be793c9956a73304e21f31246aa10da0d3e95c926425"
+      bytes: 12205144
   oidcProvider:
     enabled: true
     # Set to "pairwise" or "public"
@@ -429,10 +440,10 @@ mongoBackup:
 
 images:
   # Application images
-  issuerRegistry: "ghcr.io/sirosfoundation/vc/registry:0.8.0-sirosid.0-amd64"
-  issuerApigw: "ghcr.io/sirosfoundation/vc/apigw:0.8.0-sirosid.0-amd64"
-  issuerCore: "ghcr.io/sirosfoundation/vc/issuer:0.8.0-sirosid.0-amd64"
-  verifier: "ghcr.io/sirosfoundation/vc/verifier:0.8.0-sirosid.0-amd64"
+  issuerRegistry: "ghcr.io/sirosfoundation/siros-vc/registry:1.0.0-pre.5"
+  issuerApigw: "ghcr.io/sirosfoundation/siros-vc/apigw:1.0.0-pre.5"
+  issuerCore: "ghcr.io/sirosfoundation/siros-vc/issuer:1.0.0-pre.5"
+  verifier: "ghcr.io/sirosfoundation/siros-vc/verifier:1.0.0-pre.5"
   walletAdmin: "ghcr.io/sirosfoundation/go-wallet-admin:0.25.4"
   walletBackend: "ghcr.io/sirosfoundation/go-wallet-backend:0.25.4"
   walletFrontend: "ghcr.io/sirosfoundation/wallet-frontend:0.8.1"
@@ -440,7 +451,7 @@ images:
   otlpCollector: "docker.io/jaegertracing/jaeger:2.15.1"
   r2ps: "ghcr.io/sirosfoundation/go-r2ps-service:0.1.0"
   # Init/sidecar/shared images
-  opsStackUtilities: "ghcr.io/sirosfoundation/ops_stack_utilities:0.2.1"
+  opsStackUtilities: "ghcr.io/sirosfoundation/ops_stack_utilities:0.2.2"
   nginx: "ghcr.io/nginx/nginx-unprivileged:1.31.9-alpine"
   alpine: "docker.io/library/alpine:3.24.4"
   # MongoDB
@@ -632,6 +643,9 @@ secrets:
     properties:
       - oidcProviderClientSecret
       - apiAuthOidcClientSecret
+      - credentialDerivationSeed
+    base64urlProperties:
+      - credentialDerivationSeed
   verifierMain:
     name: verifier-main
     properties:

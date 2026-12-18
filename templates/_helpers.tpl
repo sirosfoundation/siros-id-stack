@@ -100,6 +100,9 @@ annotations: {{- toYamlPretty . | nindent 2 }}
   {{- else }}
   vctm_file_path: /vctms/{{ $id }}.json
   {{- end }}
+  {{- if $data.auxiliaryData }}
+  auxiliary_data: {{- toYamlPretty $data.auxiliaryData | nindent 4 }}
+  {{- end }}
 {{- end }}
 {{- end -}}
 

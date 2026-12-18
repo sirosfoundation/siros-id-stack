@@ -159,8 +159,42 @@ features:
                 - given_name
                 - family_name
                 - birthdate
+    "nym_auth":
+      vct: eu.europa.ec.eudi.nym_auth.1
+      format: mso_mdoc
+      vctm:
+        file: "config/demo/vctm_nym_auth.json"
+      auxiliaryData:
+        to_wallet:
+          - type: hash_commitment
+            alg: sha-256
+            path: [eu.europa.ec.eudi.nym_auth.1, ssc]
+      issuance:
+        authProvider: openid4vp
+        source: "presentation"
+        authOptions:
+          from:
+            demo_pid_rb_1_5:
+              required_claims:
+                - path: [birthdate]
+                - path: [issuing_country]
+                - path: [personal_administrative_number]
+              derivations:
+                - copy:
+                    input: [birthdate]
+                    output: [eu.europa.ec.eudi.nym_auth.1, birth_date]
+                - hash_commitment:
+                    path: [eu.europa.ec.eudi.nym_auth.1, ssc]
+                    opening:
+                      hkdf:
+                        secret_path: /main-secrets/credentialDerivationSeed
+                        inputs: [[issuing_country], [personal_administrative_number]]
+                        bytes: 16
 
 issuer:
+  apigw:
+    credentialEncryption:
+      enabled: true
   # Current limitation: Identity mappings are only created using this feature, never updated.
   identitymappingImport:
     identities:
@@ -211,6 +245,8 @@ issuer:
         - email
 
 verifier:
+  nymAuth:
+    enabled: true
   presets:
     "Demo: PID":
       credentials:
@@ -249,6 +285,19 @@ verifier:
           claims:
             - path: ["bank_account", "iban"]
             - path: ["account_ownership", "owner_name"]
+    "Demo: Nym authentication":
+      credentials:
+        nym_auth:
+          format: zkp_req
+          validate: nym_auth
+          source_format: mso_mdoc
+          req:
+            - fn_id: pseudonym
+              return: nym
+              params:
+                config: known-offender-matching-ssc
+                ver: 1
+                prf: sha-256
   presentationRequestTemplates: 
     "demo_pid_rb_1_5_basic":
       name: "Demo PID RB 1.5 - Basic Profile"
