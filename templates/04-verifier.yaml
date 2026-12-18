@@ -277,21 +277,21 @@ spec:
           "envs" (dict "OIDC_PROVIDER_SUBJECT_SALT" "oidcProviderSubjectSalt"))) | nindent 8 }}
         {{- if .Values.verifier.nymAuth.enabled }}
         - name: circuits-fetch
-          image: {{ .Values.images.python | quote }}
+          image: {{ .Values.images.opsStackUtilities | quote }}
           {{- include "siros-id.imagePullPolicy" . | nindent 10 }}
           {{- include "siros-id.containerSecurityContext" (dict) | nindent 10 }}
           volumeMounts:
             - name: circuits
               mountPath: /circuits
           command:
-            - python3
-            - -c
+            - /bin/sh
+            - -ec
             - |
-              import compression.zstd, sys, urllib.request
-              with urllib.request.urlopen(sys.argv[1], timeout=60) as r:
-                  data = compression.zstd.decompress(r.read())
-              with open("/circuits/nym_auth-vega-ssc.bin", "wb") as f:
-                  f.write(data)
+              archive=/circuits/nym_auth-vega-ssc.bin.zst
+              curl --fail --silent --show-error --location --max-time 60 --output "$archive" -- "$1"
+              zstd -dc "$archive" > /circuits/nym_auth-vega-ssc.bin
+              rm "$archive"
+            - circuits-fetch
             - {{ .Values.verifier.nymAuth.vegaCircuit.url | quote }}
         {{- end }}
       containers:

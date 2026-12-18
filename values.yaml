@@ -451,10 +451,9 @@ images:
   otlpCollector: "docker.io/jaegertracing/jaeger:2.15.1"
   r2ps: "ghcr.io/sirosfoundation/go-r2ps-service:0.1.0"
   # Init/sidecar/shared images
-  opsStackUtilities: "ghcr.io/sirosfoundation/ops_stack_utilities:0.2.1"
+  opsStackUtilities: "ghcr.io/sirosfoundation/ops_stack_utilities:0.2.2"
   nginx: "ghcr.io/nginx/nginx-unprivileged:1.31.9-alpine"
   alpine: "docker.io/library/alpine:3.24.4"
-  python: "docker.io/library/python:3.14.11-alpine3.24"
   # MongoDB
   mongoCommunityVersion: "7.0.24"
 

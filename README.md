@@ -90,7 +90,8 @@ encryption is disabled, and reuses it on renewal. The apigw only uses the key
 when `issuer.apigw.credentialEncryption.enabled` is true.
 
 `verifier.nymAuth.enabled` verifies `nym_auth` pseudonym proofs with the Vega
-circuit. An init container downloads the circuit from
+circuit. An init container using `images.opsStackUtilities` (with `curl` and
+`zstd`) downloads and decompresses the circuit from
 `verifier.nymAuth.vegaCircuit.url`, so the verifier needs outbound access to
 it. The verifier checks the decompressed file against
 `verifier.nymAuth.vegaCircuit.sha256` and `bytes` before using it.
