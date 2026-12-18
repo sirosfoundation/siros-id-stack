@@ -84,8 +84,9 @@ which is how they would be issued in a live setting.
 datastore lookup. The secret generator keeps `credentialDerivationSeed` in
 `issuer-apigw-main` even when `nym_auth` is disabled. If you manage this Secret
 yourself, provide the seed for `nym_auth` and keep it stable across redeployments.
-When `issuer.apigw.credentialEncryption.enabled` is true, cert-manager
-provisions the separate P-256 encryption key and reuses it on renewal.
+Cert-manager provisions the apigw's P-256 encryption key even when credential
+encryption is disabled, and reuses it on renewal. The apigw only uses the key
+when `issuer.apigw.credentialEncryption.enabled` is true.
 
 The sample documents in `config/demo` give both demo identities a company of
 their own, so either one can exercise the full set:

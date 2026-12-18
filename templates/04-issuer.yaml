@@ -517,11 +517,9 @@ data:
     | nindent 4
   }}
 
-{{- if .Values.issuer.apigw.credentialEncryption.enabled }}
 ---
 {{ include "siros-id.certificate" (list . (dict
   "name" "issuer-apigw-credential-encryption" "ou" "services" "usages" (list "key agreement") "rotationPolicy" "Never")) }}
-{{- end }}
 
 ---
 apiVersion: apps/v1
@@ -555,14 +553,12 @@ spec:
         - name: main-secrets
           secret:
             secretName: issuer-apigw-main
-        {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
         - name: credential-encryption
           secret:
             secretName: issuer-apigw-credential-encryption-cert
             items:
               - key: tls.key
                 path: tls.key
-        {{- end }}
         - name: vctms
           configMap:
             name: vctms
@@ -632,11 +628,9 @@ spec:
             - name: main-secrets
               mountPath: /main-secrets
               readOnly: true
-            {{- if .Values.issuer.apigw.credentialEncryption.enabled }}
             - name: credential-encryption
               mountPath: /credential-encryption
               readOnly: true
-            {{- end }}
             - name: secrets-rendered
               mountPath: /secrets-rendered
               readOnly: true
