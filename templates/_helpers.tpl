@@ -91,18 +91,8 @@ annotations: {{- toYamlPretty . | nindent 2 }}
 {{- end -}}
 
 {{- define "siros-id.vc.credentialMetadata" -}}
-{{- include "siros-id.vc.credentialMetadata.render" (list . false) -}}
-{{- end -}}
-
-{{- define "siros-id.vc.credentialMetadataApigw" -}}
-{{- include "siros-id.vc.credentialMetadata.render" (list . true) -}}
-{{- end -}}
-
-{{- define "siros-id.vc.credentialMetadata.render" -}}
-{{- $root := index . 0 -}}
-{{- $withAuxiliaryData := index . 1 -}}
-{{- $_ := required "You must define credential types in the value features.credentialTypes" $root.Values.features.credentialTypes -}}
-{{- range $id, $data := $root.Values.features.credentialTypes }}
+{{- $_ := required "You must define credential types in the value features.credentialTypes" .Values.features.credentialTypes -}}
+{{- range $id, $data := .Values.features.credentialTypes }}
 {{ $id | quote }}:
   format: {{ $data.format }}
   {{- if eq $data.format "mso_mdoc" }}
@@ -110,7 +100,7 @@ annotations: {{- toYamlPretty . | nindent 2 }}
   {{- else }}
   vctm_file_path: /vctms/{{ $id }}.json
   {{- end }}
-  {{- if and $withAuxiliaryData $data.auxiliaryData }}
+  {{- if $data.auxiliaryData }}
   auxiliary_data: {{- toYamlPretty $data.auxiliaryData | nindent 4 }}
   {{- end }}
 {{- end }}
